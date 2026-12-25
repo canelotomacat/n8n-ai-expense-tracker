@@ -1,513 +1,512 @@
 {
-"name": "04 - Web Form Expense Tracker",
-"nodes": [
-{
-"parameters": {
-"assignments": {
-"assignments": [
-{
-"id": "5c60b46f-3ba9-430f-926d-fcd9b16d57f2",
-"name": "AMOUNT",
-"value": "={{ $('Expense Web Form Trigger').item.json.Amount }}",
-"type": "number"
-},
-{
-"id": "eb000987-042e-442b-a403-6e524821770c",
-"name": "DATE",
-"value": "={{ $now.setZone('Europe/Warsaw').toFormat('yyyy-MM-dd') }}",
-"type": "string"
-},
-{
-"id": "dd58a304-9ac2-419c-8247-21eac3aff47b",
-"name": "CURRENCY",
-"value": "PLN",
-"type": "string"
-},
-{
-"id": "9c177479-140b-4302-8ee9-9952049c20c9",
-"name": "NOTE",
-"value": "={{ $('Expense Web Form Trigger').item.json.Comment }}",
-"type": "string"
-},
-{
-"id": "10578781-6e7a-46a3-8fdd-07d60a382384",
-"name": "ACCOUNT",
-"value": "={{ $('Expense Web Form Trigger').item.json['Payment method'] }}",
-"type": "string"
-},
-{
-"id": "6bce2f5f-ad4e-47d7-a7ac-3fe8750d6a81",
-"name": "STATUS",
-"value": "Recorded",
-"type": "string"
-}
-]
-},
-"options": {}
-},
-"type": "n8n-nodes-base.set",
-"typeVersion": 3.5,
-"position": [
-336,
-16
-],
-"id": "1e44a697-4218-4909-8892-7a83b7d22d60",
-"name": "Prepare Expense Record"
-},
-{
-"parameters": {
-"operation": "append",
-"documentId": {
-"__rl": true,
-"value": "YOUR_SPREADSHEET_ID",
-"mode": "id"
-},
-"sheetName": {
-"__rl": true,
-"value": "Sheet1",
-"mode": "name"
-},
-"columns": {
-"mappingMode": "defineBelow",
-"value": {
-"CATEGORY": "={{ String($json.text ?? '').trim() }}",
-"AMOUNT": "={{ $('Prepare Expense Record').item.json.AMOUNT }}",
-"DATE": "={{ $('Prepare Expense Record').item.json.DATE }}",
-"CURRENCY": "={{ $('Prepare Expense Record').item.json.CURRENCY }}",
-"NOTE": "={{ $('Prepare Expense Record').item.json.NOTE }}",
-"ACCOUNT": "={{ $('Prepare Expense Record').item.json.ACCOUNT }}",
-"STATUS": "={{ $('Prepare Expense Record').item.json.STATUS }}",
-"Amount_PLN": "={{ $('Prepare Expense Record').item.json.AMOUNT }}"
-},
-"matchingColumns": [],
-"schema": [
-{
-"id": "AMOUNT",
-"displayName": "AMOUNT",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "DATE",
-"displayName": "DATE",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "CATEGORY",
-"displayName": "CATEGORY",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "CURRENCY",
-"displayName": "CURRENCY",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "NOTE",
-"displayName": "NOTE",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "ACCOUNT",
-"displayName": "ACCOUNT",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "STATUS",
-"displayName": "STATUS",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "Amount_PLN",
-"displayName": "Amount_PLN",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-}
-],
-"attemptToConvertTypes": false,
-"convertFieldsToString": false
-},
-"options": {}
-},
-"type": "n8n-nodes-base.googleSheets",
-"typeVersion": 4.7,
-"position": [
-1024,
-0
-],
-"id": "de9eaf44-f1aa-4dd4-8a8c-0896a1a6e77b",
-"name": "Append Expense to Sheet1",
-"credentials": {
-"googleSheetsOAuth2Api": {
-"id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
-"name": "Google Sheets OAuth2"
-}
-}
-},
-{
-"parameters": {
-"authentication": "basicAuth",
-"formTitle": "Expense Tracker",
-"formFields": {
-"values": [
-{
-"fieldLabel": "Amount",
-"fieldType": "number",
-"requiredField": true
-},
-{
-"fieldLabel": "Comment"
-},
-{
-"fieldLabel": "Payment method",
-"fieldType": "dropdown",
-"fieldOptions": {
-"values": [
-{
-"option": "Card"
-},
-{
-"option": "Cash"
-}
-]
-}
-}
-]
-},
-"options": {}
-},
-"type": "n8n-nodes-base.formTrigger",
-"typeVersion": 2.7,
-"position": [
-0,
-32
-],
-"id": "9778e785-eb7d-44c0-85be-4c308dd9e6b4",
-"name": "Expense Web Form Trigger",
-"webhookId": "44444444-4444-4444-8444-444444444401",
-"credentials": {
-"httpBasicAuth": {
-"id": "YOUR_BASIC_AUTH_CREDENTIAL_ID",
-"name": "Form Basic Auth"
-}
-}
-},
-{
-"parameters": {
-"chatId": "YOUR_TELEGRAM_CHAT_ID",
-"text": "=Expense recorded in the spreadsheet: {{ $json.AMOUNT }} {{ $json.CURRENCY }} {{$json.CATEGORY }} {{ $json.ACCOUNT }} {{$json.NOTE }}",
-"additionalFields": {
-"appendAttribution": false
-}
-},
-"type": "n8n-nodes-base.telegram",
-"typeVersion": 1.2,
-"position": [
-1200,
-0
-],
-"id": "eb3eed10-07aa-484b-a132-548389291ae5",
-"name": "Notify Expense Recorded",
-"webhookId": "44444444-4444-4444-8444-444444444402",
-"credentials": {
-"telegramApi": {
-"id": "YOUR_TELEGRAM_CREDENTIAL_ID",
-"name": "Telegram Bot API"
-}
-}
-},
-{
-"parameters": {
-"conditions": {
-"options": {
-"caseSensitive": true,
-"leftValue": "",
-"typeValidation": "strict",
-"version": 4
-},
-"conditions": [
-{
-"id": "99f154b7-9b55-4506-8079-d84bea2173f9",
-"leftValue": "={{ $json.Amount }}",
-"rightValue": 0,
-"operator": {
-"type": "number",
-"operation": "gt"
-}
-}
-],
-"combinator": "and"
-},
-"options": {}
-},
-"type": "n8n-nodes-base.if",
-"typeVersion": 2.4,
-"position": [
-160,
-32
-],
-"id": "3e20a194-33e8-45f7-894d-3631288c743e",
-"name": "Is Valid Amount"
-},
-{
-"parameters": {
-"chatId": "YOUR_TELEGRAM_CHAT_ID",
-"text": "The amount must be greater than ZERO.",
-"additionalFields": {
-"appendAttribution": false
-}
-},
-"type": "n8n-nodes-base.telegram",
-"typeVersion": 1.2,
-"position": [
-336,
-208
-],
-"id": "895146b9-1818-4160-8b9d-2a863e2999c2",
-"name": "Notify Invalid Amount",
-"webhookId": "44444444-4444-4444-8444-444444444403",
-"credentials": {
-"telegramApi": {
-"id": "YOUR_TELEGRAM_CREDENTIAL_ID",
-"name": "Telegram Bot API"
-}
-}
-},
-{
-"parameters": {
-"promptType": "define",
-"text": "=Classify the expense based on its description.\n\nDescription: {{ $json.NOTE }}\n\nAllowed categories:\n- Cafe\n- Groceries\n- Transport\n- Health\n- Fuel\n- Housing\n- Shopping\n- Entertainment\n- Other\n\nReturn exactly one category in English.\nIf the description is empty or unclear, return Other.\nDo not include explanations or additional text.",
-"batching": {}
-},
-"type": "@n8n/n8n-nodes-langchain.chainLlm",
-"typeVersion": 1.9,
-"position": [
-512,
-16
-],
-"id": "255790b4-48a6-4a50-8944-9fa0d76fc272",
-"name": "Classify Expense Category",
-"retryOnFail": true,
-"waitBetweenTries": 5000
-},
-{
-"parameters": {
-"model": {
-"__rl": true,
-"value": "gpt-4.1-mini",
-"mode": "id"
-},
-"builtInTools": {},
-"options": {}
-},
-"type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
-"typeVersion": 1.3,
-"position": [
-528,
-224
-],
-"id": "9df9891e-4741-4867-917d-c2d18c25d6af",
-"name": "OpenAI Chat Model",
-"credentials": {
-"openAiApi": {
-"id": "YOUR_OPENAI_CREDENTIAL_ID",
-"name": "OpenAI API"
-}
-}
-},
-{
-"parameters": {
-"conditions": {
-"options": {
-"caseSensitive": true,
-"leftValue": "",
-"typeValidation": "strict",
-"version": 4
-},
-"conditions": [
-{
-"id": "bd7c8e8d-0471-4ed6-9da6-1b2773c03376",
-"leftValue": "={{ String(json.text ?? '').trim() }}",
-
-",
-"operator": {
-"type": "string",
-"operation": "regex"
-}
-}
-],
-"combinator": "and"
-},
-"options": {}
-},
-"type": "n8n-nodes-base.if",
-"typeVersion": 2.4,
-"position": [
-832,
-16
-],
-"id": "92438ff8-4391-413d-a3de-07324558c786",
-"name": "Is Valid Category"
-},
-{
-"parameters": {
-"errorMessage": "Invalid expense category returned by AI."
-},
-"type": "n8n-nodes-base.stopAndError",
-"typeVersion": 1,
-"position": [
-1024,
-176
-],
-"id": "521a0e6a-d48f-4de4-8995-03d37b1c5253",
-"name": "Fail on Invalid Category"
-}
-],
-"pinData": {},
-"connections": {
-"Prepare Expense Record": {
-"main": [
-[
-{
-"node": "Classify Expense Category",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Expense Web Form Trigger": {
-"main": [
-[
-{
-"node": "Is Valid Amount",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Append Expense to Sheet1": {
-"main": [
-[
-{
-"node": "Notify Expense Recorded",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Is Valid Amount": {
-"main": [
-[
-{
-"node": "Prepare Expense Record",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Notify Invalid Amount",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Classify Expense Category": {
-"main": [
-[
-{
-"node": "Is Valid Category",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"OpenAI Chat Model": {
-"ai_languageModel": [
-[
-{
-"node": "Classify Expense Category",
-"type": "ai_languageModel",
-"index": 0
-}
-]
-]
-},
-"Is Valid Category": {
-"main": [
-[
-{
-"node": "Append Expense to Sheet1",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Fail on Invalid Category",
-"type": "main",
-"index": 0
-}
-]
-]
-}
-},
-"active": false,
-"settings": {
-"executionOrder": "v1",
-"binaryMode": "separate",
-"timeSavedMode": "fixed",
-"errorWorkflow": "YOUR_ERROR_WORKFLOW_ID",
-"callerPolicy": "workflowsFromSameOwner",
-"availableInMCP": false
-},
-"meta": {
-"templateCredsSetupCompleted": false,
-"instanceId": "YOUR_INSTANCE_ID"
-},
-"nodeGroups": [],
-"tags": []
+  "name": "04 - Web Form Expense Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5c60b46f-3ba9-430f-926d-fcd9b16d57f2",
+              "name": "AMOUNT",
+              "value": "={{ $('Expense Web Form Trigger').item.json.Amount }}",
+              "type": "number"
+            },
+            {
+              "id": "eb000987-042e-442b-a403-6e524821770c",
+              "name": "DATE",
+              "value": "={{ $now.setZone('Europe/Warsaw').toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "dd58a304-9ac2-419c-8247-21eac3aff47b",
+              "name": "CURRENCY",
+              "value": "PLN",
+              "type": "string"
+            },
+            {
+              "id": "9c177479-140b-4302-8ee9-9952049c20c9",
+              "name": "NOTE",
+              "value": "={{ $('Expense Web Form Trigger').item.json.Comment }}",
+              "type": "string"
+            },
+            {
+              "id": "10578781-6e7a-46a3-8fdd-07d60a382384",
+              "name": "ACCOUNT",
+              "value": "={{ $('Expense Web Form Trigger').item.json['Payment method'] }}",
+              "type": "string"
+            },
+            {
+              "id": "6bce2f5f-ad4e-47d7-a7ac-3fe8750d6a81",
+              "name": "STATUS",
+              "value": "Recorded",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        336,
+        16
+      ],
+      "id": "1e44a697-4218-4909-8892-7a83b7d22d60",
+      "name": "Prepare Expense Record"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "CATEGORY": "={{ String($json.text ?? '').trim() }}",
+            "AMOUNT": "={{ $('Prepare Expense Record').item.json.AMOUNT }}",
+            "DATE": "={{ $('Prepare Expense Record').item.json.DATE }}",
+            "CURRENCY": "={{ $('Prepare Expense Record').item.json.CURRENCY }}",
+            "NOTE": "={{ $('Prepare Expense Record').item.json.NOTE }}",
+            "ACCOUNT": "={{ $('Prepare Expense Record').item.json.ACCOUNT }}",
+            "STATUS": "={{ $('Prepare Expense Record').item.json.STATUS }}",
+            "Amount_PLN": "={{ $('Prepare Expense Record').item.json.AMOUNT }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "AMOUNT",
+              "displayName": "AMOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DATE",
+              "displayName": "DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CATEGORY",
+              "displayName": "CATEGORY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CURRENCY",
+              "displayName": "CURRENCY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "NOTE",
+              "displayName": "NOTE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ACCOUNT",
+              "displayName": "ACCOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "STATUS",
+              "displayName": "STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Amount_PLN",
+              "displayName": "Amount_PLN",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "de9eaf44-f1aa-4dd4-8a8c-0896a1a6e77b",
+      "name": "Append Expense to Sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "basicAuth",
+        "formTitle": "Expense Tracker",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Amount",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Comment"
+            },
+            {
+              "fieldLabel": "Payment method",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Card"
+                  },
+                  {
+                    "option": "Cash"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        0,
+        32
+      ],
+      "id": "9778e785-eb7d-44c0-85be-4c308dd9e6b4",
+      "name": "Expense Web Form Trigger",
+      "webhookId": "44444444-4444-4444-8444-444444444401",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "YOUR_BASIC_AUTH_CREDENTIAL_ID",
+          "name": "Form Basic Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=Expense recorded in the spreadsheet: {{ $json.AMOUNT }} {{ $json.CURRENCY }} {{ $json.CATEGORY }} {{ $json.ACCOUNT }} {{ $json.NOTE }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "eb3eed10-07aa-484b-a132-548389291ae5",
+      "name": "Notify Expense Recorded",
+      "webhookId": "44444444-4444-4444-8444-444444444402",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "99f154b7-9b55-4506-8079-d84bea2173f9",
+              "leftValue": "={{ $json.Amount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        160,
+        32
+      ],
+      "id": "3e20a194-33e8-45f7-894d-3631288c743e",
+      "name": "Is Valid Amount"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "The amount must be greater than ZERO.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        336,
+        208
+      ],
+      "id": "895146b9-1818-4160-8b9d-2a863e2999c2",
+      "name": "Notify Invalid Amount",
+      "webhookId": "44444444-4444-4444-8444-444444444403",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Classify the expense based on its description.\n\nDescription: {{ $json.NOTE }}\n\nAllowed categories:\n- Cafe\n- Groceries\n- Transport\n- Health\n- Fuel\n- Housing\n- Shopping\n- Entertainment\n- Other\n\nReturn exactly one category in English.\nIf the description is empty or unclear, return Other.\nDo not include explanations or additional text.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        512,
+        16
+      ],
+      "id": "255790b4-48a6-4a50-8944-9fa0d76fc272",
+      "name": "Classify Expense Category",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "id"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        528,
+        224
+      ],
+      "id": "9df9891e-4741-4867-917d-c2d18c25d6af",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bd7c8e8d-0471-4ed6-9da6-1b2773c03376",
+              "leftValue": "={{ String($json.text ?? '').trim() }}",
+              "rightValue": "^(Cafe|Groceries|Transport|Health|Fuel|Housing|Shopping|Entertainment|Other)$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        832,
+        16
+      ],
+      "id": "92438ff8-4391-413d-a3de-07324558c786",
+      "name": "Is Valid Category"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Invalid expense category returned by AI."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        176
+      ],
+      "id": "521a0e6a-d48f-4de4-8995-03d37b1c5253",
+      "name": "Fail on Invalid Category"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Prepare Expense Record": {
+      "main": [
+        [
+          {
+            "node": "Classify Expense Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expense Web Form Trigger": {
+      "main": [
+        [
+          {
+            "node": "Is Valid Amount",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Expense to Sheet1": {
+      "main": [
+        [
+          {
+            "node": "Notify Expense Recorded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid Amount": {
+      "main": [
+        [
+          {
+            "node": "Prepare Expense Record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Invalid Amount",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Expense Category": {
+      "main": [
+        [
+          {
+            "node": "Is Valid Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Classify Expense Category",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid Category": {
+      "main": [
+        [
+          {
+            "node": "Append Expense to Sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fail on Invalid Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "YOUR_ERROR_WORKFLOW_ID",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "YOUR_INSTANCE_ID"
+  },
+  "nodeGroups": [],
+  "tags": []
 }
