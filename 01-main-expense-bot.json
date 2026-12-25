@@ -1,1812 +1,1809 @@
 {
-"name": "01 - Main Expense Bot (Telegram + AI + Sheets)",
-"nodes": [
-{
-"parameters": {
-"updates": [
-"message"
-],
-"additionalFields": {}
-},
-"type": "n8n-nodes-base.telegramTrigger",
-"typeVersion": 1.5,
-"position": [
-0,
-80
-],
-"id": "69ef930d-90c5-4fe2-952b-fa1ad5f23756",
-"name": "Telegram Trigger",
-"webhookId": "11111111-1111-4111-8111-111111111101",
-"credentials": {
-"telegramApi": {
-"id": "YOUR_TELEGRAM_CREDENTIAL_ID",
-"name": "Telegram Bot API"
-}
-}
-},
-{
-"parameters": {
-"operation": "append",
-"documentId": {
-"__rl": true,
-"value": "YOUR_SPREADSHEET_ID",
-"mode": "id"
-},
-"sheetName": {
-"__rl": true,
-"value": "Sheet1",
-"mode": "name"
-},
-"columns": {
-"mappingMode": "defineBelow",
-"value": {
-"AMOUNT": "={{ $json.amount }}",
-"DATE": "={{ $json.date?.trim() || $now.setZone('Europe/Warsaw').toFormat('yyyy-MM-dd') }}",
-"CATEGORY": "={{ $json.category }}",
-"CURRENCY": "={{ $json.currency }}",
-"NOTE": "={{ $json.description }}",
-"ACCOUNT": "={{ $json.account ?? $json.payment_method ?? 'Unknown' }}",
-"STATUS": "Recorded",
-"Amount_PLN": "={{ $json.amount_pln }}",
-"File_Unique_ID": "={{ $('Extract File Unique ID').first().json.file_unique_id }}"
-},
-"matchingColumns": [],
-"schema": [
-{
-"id": "AMOUNT",
-"displayName": "AMOUNT",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "DATE",
-"displayName": "DATE",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "CATEGORY",
-"displayName": "CATEGORY",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "CURRENCY",
-"displayName": "CURRENCY",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "NOTE",
-"displayName": "NOTE",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "ACCOUNT",
-"displayName": "ACCOUNT",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "STATUS",
-"displayName": "STATUS",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "Amount_PLN",
-"displayName": "Amount_PLN",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "File_Unique_ID",
-"displayName": "File_Unique_ID",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-}
-],
-"attemptToConvertTypes": false,
-"convertFieldsToString": false
-},
-"options": {}
-},
-"type": "n8n-nodes-base.googleSheets",
-"typeVersion": 4.7,
-"position": [
-3968,
-240
-],
-"id": "1ddd4ba8-8e1f-48ca-8bb6-42b46a0e9981",
-"name": "Append Expense to Sheet1",
-"credentials": {
-"googleSheetsOAuth2Api": {
-"id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
-"name": "Google Sheets OAuth2"
-}
-}
-},
-{
-"parameters": {
-"rules": {
-"values": [
-{
-"conditions": {
-"options": {
-"caseSensitive": true,
-"leftValue": "",
-"typeValidation": "strict",
-"version": 4
-},
-"conditions": [
-{
-"leftValue": "={{ $json.message.text ?? '' }}",
-"rightValue": "",
-"operator": {
-"type": "string",
-"operation": "notEmpty",
-"singleValue": true
-},
-"id": "e58921c2-1fa8-44bd-9a43-5a1c871a52c5"
-}
-],
-"combinator": "and"
-}
-},
-{
-"conditions": {
-"options": {
-"caseSensitive": true,
-"leftValue": "",
-"typeValidation": "strict",
-"version": 4
-},
-"conditions": [
-{
-"id": "7dffb22a-07a0-4006-be25-39509854e207",
-"leftValue": "={{ $json.message.voice?.file_id ?? '' }}",
-"rightValue": "",
-"operator": {
-"type": "string",
-"operation": "notEmpty",
-"singleValue": true
-}
-}
-],
-"combinator": "and"
-}
-},
-{
-"conditions": {
-"options": {
-"caseSensitive": true,
-"leftValue": "",
-"typeValidation": "strict",
-"version": 4
-},
-"conditions": [
-{
-"id": "2be4aed9-d47a-4e54-a95d-5588ec8d2254",
-"leftValue": "={{ !!$json.message?.photo?.last()?.file_id || !!$json.message?.document?.mime_type?.startsWith('image/') }}",
-"rightValue": "",
-"operator": {
-"type": "boolean",
-"operation": "true",
-"singleValue": true
-}
-}
-],
-"combinator": "and"
-}
-},
-{
-"conditions": {
-"options": {
-"caseSensitive": true,
-"leftValue": "",
-"typeValidation": "strict",
-"version": 4
-},
-"conditions": [
-{
-"id": "725f477a-e509-408c-9477-0993c1fd7767",
-"leftValue": "={{ 
-
-/i.test($json.message?.document?.file_name ?? '') }}",
-"rightValue": "",
-"operator": {
-"type": "boolean",
-"operation": "true",
-"singleValue": true
-}
-}
-],
-"combinator": "and"
-}
-}
-]
-},
-"options": {}
-},
-"type": "n8n-nodes-base.switch",
-"typeVersion": 3.5,
-"position": [
-1552,
-112
-],
-"id": "282ee5b9-345d-42c7-9d4d-f07c04a8c355",
-"name": "Route by Input Type"
-},
-{
-"parameters": {
-"text": "={{ $json.text ?? $json.message?.text ?? $json.content?.[0]?.text ?? json[0]?.content?.[0]?.text ?? '' }}",
-
-"inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"amount\": {\n      \"type\": [\"number\", \"null\"],\n      \"description\": \"Expense amount regardless of word order. Recognize numbers written in digits or words. Return null if missing or ambiguous. Never invent an amount.\"\n    },\n    \"description\": {\n      \"type\": \"string\",\n      \"description\": \"Extract only the expense description in the original language. Exclude the amount, currency, date, payment method and explicitly specified category, including category names written in other languages or different letter cases. Do not duplicate category labels in the description. Preserve meaningful product and merchant names. Examples: 'чай кафе 13' -> 'чай'; 'кофе Cafe 24' -> 'кофе'; 'Groceries молоко 8 PLN' -> 'молоко'. Do not invent information.\"\n    },\n    \"category\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"Cafe\",\n        \"Groceries\",\n        \"Transport\",\n        \"Other\",\n        \"Health\",\n        \"Fuel\",\n        \"Housing\",\n        \"Shopping\",\n        \"Entertainment\"\n      ],\n      \"description\": \"Use the explicitly specified category if valid. Otherwise classify by meaning, recognizing different languages, transliterations and spelling errors. Cafe: restaurants, cafes, fast food, burgers, pizza, takeaway and prepared meals. Groceries: supermarket purchases and food ingredients. Transport: public transport, taxis and tickets. Fuel: petrol, diesel and vehicle charging. Health: medicine, doctors and medical services. Entertainment: cinema, games, concerts and leisure. Housing: rent, utilities and home maintenance. Shopping: clothing, electronics and personal goods. Other: expenses that do not fit any defined category. Use Other only as a last resort.\"\n    },\n    \"currency\": {\n      \"type\": \"string\",\n      \"description\": \"ISO 4217 3-letter currency code. Recognize currency names, abbreviations, colloquialisms, and symbols in any language and normalize them to their standard ISO 4217 code (e.g., 'dollar', 'bucks', '' -> 'USD'; 'euro', '€' -> 'EUR'; 'zloty', 'zl', 'zł' -> 'PLN'; 'hryvnia', 'hrn', '₴' -> 'UAH'; 'riyal', 'SR' -> 'SAR'). Default to PLN if unspecified."\n    },\n    "account": {\n      "type": "string",\n      "enum": [\n        "Cash",\n        "Card",\n        "Unknown"\n      ],\n      "description": "Payment method. Use Unknown if unspecified."\n    },\n    "date": {\n      "type": ["string", "null"],\n      "description": "Explicit expense date in YYYY-MM-DD format. Return null if unspecified or ambiguous."\n    }\n  },\n  "required": [\n    "amount",\n    "description",\n    "category",\n    "currency",\n    "account",\n    "date"\n  ],\n  "additionalProperties": false\n}",
-"options": {}
-},
-"type": "@n8n/n8n-nodes-langchain.informationExtractor",
-"typeVersion": 1.2,
-"position": [
-2176,
-96
-],
-"id": "e6d82852-6bac-41f5-9b28-e4c6ce4fd298",
-"name": "Extract Expense Fields",
-"onError": "continueErrorOutput"
-},
-{
-"parameters": {
-"model": {
-"__rl": true,
-"value": "gpt-4.1-mini",
-"mode": "id"
-},
-"builtInTools": {},
-"options": {}
-},
-"type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
-"typeVersion": 1.3,
-"position": [
-2176,
-240
-],
-"id": "e84c5df4-8e8b-4b92-88be-53ba54032be1",
-"name": "OpenAI Chat Model",
-"credentials": {
-"openAiApi": {
-"id": "YOUR_OPENAI_CREDENTIAL_ID",
-"name": "OpenAI API"
-}
-}
-},
-{
-"parameters": {
-"mode": "raw",
-"jsonOutput": "={{ (() => {\n  const d = $json.output ?? json;\n  const m =('Telegram Trigger').first().json.message;\n  return {\n    amount: d.amount ?? d.total ?? null,\n    description: d.description ?? [d.merchant, ...(d.items ?? [])].filter(Boolean).join(' — '),\n    category: d.category ?? null,\n    currency: d.currency ?? 'PLN',\n    account: d.account ?? null,\n    payment_method: d.payment_method ?? null,\n    date: d.date ?? (m.photo?.length || m.document ? null : $now.setZone('Europe/Warsaw').toFormat('yyyy-MM-dd'))\n  };\n})() }}",
-"options": {}
-},
-"type": "n8n-nodes-base.set",
-"typeVersion": 3.5,
-"position": [
-2496,
-96
-],
-"id": "1b53f4b1-274e-404b-8bf2-dfe2c05600ed",
-"name": "Normalize Expense Fields"
-},
-{
-"parameters": {
-"conditions": {
-"options": {
-"caseSensitive": true,
-"leftValue": "",
-"typeValidation": "strict",
-"version": 4
-},
-"conditions": [
-{
-"id": "d3931548-860e-4737-a76a-c49163dd105d",
-"leftValue": "={{ $json.amount }}",
-"rightValue": 0,
-"operator": {
-"type": "number",
-"operation": "gt"
-}
-}
-],
-"combinator": "and"
-},
-"options": {}
-},
-"type": "n8n-nodes-base.if",
-"typeVersion": 2.4,
-"position": [
-2672,
-96
-],
-"id": "c8627b2b-fa9a-46f3-8117-24b618df7921",
-"name": "Is Valid Amount"
-},
-{
-"parameters": {
-"chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
-"text": "Expense successfully recorded.",
-"additionalFields": {
-"appendAttribution": false
-}
-},
-"type": "n8n-nodes-base.telegram",
-"typeVersion": 1.2,
-"position": [
-4720,
-240
-],
-"id": "7ab52908-6e11-464d-8d5d-eef49740bb10",
-"name": "Notify Expense Recorded",
-"webhookId": "11111111-1111-4111-8111-111111111102",
-"credentials": {
-"telegramApi": {
-"id": "YOUR_TELEGRAM_CREDENTIAL_ID",
-"name": "Telegram Bot API"
-}
-}
-},
-{
-"parameters": {
-"chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
-"text": "Invalid or missing expense amount. Please enter a valid amount. Example: Tea Cafe 14.",
-"additionalFields": {
-"appendAttribution": false
-}
-},
-"type": "n8n-nodes-base.telegram",
-"typeVersion": 1.2,
-"position": [
-2848,
-240
-],
-"id": "bb9c1cb1-e828-4a69-a6b7-d7c356a4b0d7",
-"name": "Notify Invalid Amount",
-"webhookId": "11111111-1111-4111-8111-111111111103",
-"credentials": {
-"telegramApi": {
-"id": "YOUR_TELEGRAM_CREDENTIAL_ID",
-"name": "Telegram Bot API"
-}
-}
-},
-{
-"parameters": {
-"resource": "file",
-"fileId": "={{ $json.message.voice.file_id }}",
-"additionalFields": {}
-},
-"type": "n8n-nodes-base.telegram",
-"typeVersion": 1.2,
-"position": [
-1760,
-176
-],
-"id": "e9718e44-aca1-4015-9e0d-082499cc0abe",
-"name": "Download Voice File",
-"webhookId": "11111111-1111-4111-8111-111111111104",
-"credentials": {
-"telegramApi": {
-"id": "YOUR_TELEGRAM_CREDENTIAL_ID",
-"name": "Telegram Bot API"
-}
-},
-"onError": "continueErrorOutput"
-},
-{
-"parameters": {
-"resource": "audio",
-"operation": "transcribe",
-"options": {}
-},
-"type": "@n8n/n8n-nodes-langchain.openAi",
-"typeVersion": 2.3,
-"position": [
-1920,
-176
-],
-"id": "0ce813bb-a1ab-4b0a-8490-c9eb5c9f4fae",
-"name": "Transcribe Voice Audio",
-"credentials": {
-"openAiApi": {
-"id": "YOUR_OPENAI_CREDENTIAL_ID",
-"name": "OpenAI API"
-}
-},
-"onError": "continueErrorOutput"
-},
-{
-"parameters": {
-"resource": "file",
-"fileId": "={{ $json.message.photo?.at(-1)?.file_id ?? $json.message.document?.file_id }}",
-"additionalFields": {}
-},
-"type": "n8n-nodes-base.telegram",
-"typeVersion": 1.2,
-"position": [
-1760,
-336
-],
-"id": "7577a2ad-f0f8-4c47-84d7-973a5ba17c3a",
-"name": "Download Receipt Image",
-"webhookId": "11111111-1111-4111-8111-111111111105",
-"credentials": {
-"telegramApi": {
-"id": "YOUR_TELEGRAM_CREDENTIAL_ID",
-"name": "Telegram Bot API"
-}
-},
-"onError": "continueErrorOutput"
-},
-{
-"parameters": {
-"resource": "image",
-"operation": "analyze",
-"modelId": {
-"__rl": true,
-"value": "gpt-4.1-mini",
-"mode": "id"
-},
-"text": "Strict data verification rules:\n- Extract only information supported by the document.\n- Never guess, assume, or fabricate missing values.\n- Return null whenever a value cannot be reliably determined.\n- Determine currency only from an explicit, unambiguous currency code, name, or symbol associated with the payment amount.\n- Never infer currency from language, country, merchant, bank name, or location.\n- If the currency is missing, ambiguous, or unreadable, return null.\n- Never substitute the current date for a missing date.\n- Never estimate missing or unreadable amounts.\n- Never invent merchant names, purchased items, or payment descriptions.\n- Preserve the original wording of purchased items and payment descriptions whenever readable.\n- Do not paraphrase, translate, or expand extracted descriptions.\n- Category classification is permitted only according to the Category rules.",
-"inputType": "base64",
-"options": {
-"maxTokens": 1000
-}
-},
-"type": "@n8n/n8n-nodes-langchain.openAi",
-"typeVersion": 2.3,
-"position": [
-1920,
-336
-],
-"id": "cd014d11-956f-4319-822f-672c49f90bc3",
-"name": "Analyze Receipt Image",
-"credentials": {
-"openAiApi": {
-"id": "YOUR_OPENAI_CREDENTIAL_ID",
-"name": "OpenAI API"
-}
-},
-"onError": "continueErrorOutput"
-},
-{
-"parameters": {
-"conditions": {
-"options": {
-"caseSensitive": true,
-"leftValue": "",
-"typeValidation": "strict",
-"version": 4
-},
-"conditions": [
-{
-"id": "486e8560-2c3a-440a-9cf1-61776d581800",
-"leftValue": "={{ $json.currency }}",
-"rightValue": "PLN",
-"operator": {
-"type": "string",
-"operation": "notEquals"
-}
-},
-{
-"id": "e1f5b75f-7787-4545-ab5c-f150ba19f4ee",
-"leftValue": "={{ !!json.currency }}",
-
-"operator": {
-
-
-
-}
-}
-
-
-},
-
-},
-
-
-
-
-
-
-
-
-},
-{
-"parameters": {
-"url": "={{ 'https://api.nbp.pl/api/exchangerates/rates/a/' + $json.currency + '/?format=json' }}",
-
-},
-
-
-
-
-
-
-
-
-},
-{
-"parameters": {
-
-"jsonOutput": "={{ {\n  ...$('Needs Currency Conversion').item.json,\n  amount_pln: Math.round(('Needs Currency Conversion').item.json.amount * $json.rates[0].mid * 100) / 100\n} }}",
-"options": {}
-},
-"type": "n8n-nodes-base.set",
-"typeVersion": 3.5,
-"position": [
-3216,
-96
-],
-"id": "a9e33f59-9c79-4be0-94ba-1a19723be0b2",
-"name": "Convert Amount to PLN"
-},
-{
-"parameters": {
-"mode": "raw",
-"jsonOutput": "={{ {\n  ...$json,\n  amount_pln:$json.currency === 'PLN' && $json.amount != null\n    ? Number(json.amount)\n    : null\n} }}",
-
-},
-
-
-
-
-
-
-
-
-},
-{
-"parameters": {
-"documentId": {
-
-
-
-},
-"sheetName": {
-
-
-
-},
-
-},
-
-
-
-
-
-
-
-
-"credentials": {
-"googleSheetsOAuth2Api": {
-
-
-}
-}
-},
-{
-"parameters": {
-
-('Append Expense to Sheet1').first().json.DATE ?? '').trim().slice(0, 10) || $now.setZone('Europe/Warsaw').toFormat('yyyy-MM-dd');\nconst rows =$input.all().map(item => item.json);\n\nlet total = 0;\nlet transactions = 0;\nlet skipped = 0;\nconst categories = Object.create(null);\n\nfor (const row of rows) {\n  const rowDate = String(row.DATE ?? row.Date ?? '').trim();\n\n  if (rowDate.slice(0, 10) !== date) continue;\n\n  const raw = row.Amount_PLN ?? row.AMOUNT_PLN;\n\n  if (raw == null || String(raw).trim() === '') {\n    skipped++;\n    continue;\n  }\n\n  const amount = Number(String(raw).replace(',', '.'));\n\n  if (!Number.isFinite(amount)) {\n    skipped++;\n    continue;\n  }\n\n  const cents = Math.round(amount * 100);\n  const category = row.CATEGORY || 'Other';\n\n  total += cents;\n  transactions++;\n  categories[category] = (categories[category] || 0) + cents;\n}\n\nreturn [{\n  json: {\n    date,\n    total_pln: total / 100,\n    transactions,\n    skipped_transactions: skipped,\n    categories: Object.fromEntries(\n      Object.entries(categories).map(([key, value]) => [key, value / 100])\n    )\n  }\n}];"
-},
-"type": "n8n-nodes-base.code",
-"typeVersion": 2,
-"position": [
-4352,
-240
-],
-"id": "2011385e-d7eb-4fca-b547-197fb10cbd0e",
-"name": "Calculate Daily Summary"
-},
-{
-"parameters": {
-"operation": "appendOrUpdate",
-"documentId": {
-"__rl": true,
-"value": "YOUR_SPREADSHEET_ID",
-"mode": "id"
-},
-"sheetName": {
-"__rl": true,
-"value": "Daily Reports",
-"mode": "name"
-},
-"columns": {
-"mappingMode": "defineBelow",
-"value": {
-"DATE": "={{ $json.date }}",
-"TOTAL": "={{ $json.total_pln }}",
-"CURRENCY": "PLN",
-"TRANSACTIONS": "={{ $json.transactions }}",
-"CAFE": "={{ $json.categories.Cafe ?? 0 }}",
-"GROCERIES": "={{ $json.categories.Groceries ?? 0 }}",
-"TRANSPORT": "={{ $json.categories.Transport ?? 0 }}",
-"OTHER": "={{ $json.categories.Other ?? 0 }}",
-"FUEL": "={{ $json.categories.Fuel ?? 0 }}",
-"ENTERTAINMENT": "={{ $json.categories.Entertainment ?? 0 }}",
-"HEALTH": "={{ $json.categories.Health ?? 0 }}",
-"HOUSING": "={{ $json.categories.Housing ?? 0 }}",
-"SHOPPING": "={{ $json.categories.Shopping ?? 0 }}"
-},
-"matchingColumns": [
-"DATE"
-],
-"schema": [
-{
-"id": "DATE",
-"displayName": "DATE",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": true,
-"removed": false
-},
-{
-"id": "TOTAL",
-"displayName": "TOTAL",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "number",
-"canBeUsedToMatch": false,
-"removed": false
-},
-{
-"id": "CURRENCY",
-"displayName": "CURRENCY",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "string",
-"canBeUsedToMatch": false,
-"removed": false
-},
-{
-"id": "TRANSACTIONS",
-"displayName": "TRANSACTIONS",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "number",
-"canBeUsedToMatch": false,
-"removed": false
-},
-{
-"id": "CAFE",
-"displayName": "CAFE",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "number",
-"canBeUsedToMatch": false,
-"removed": false
-},
-{
-"id": "GROCERIES",
-"displayName": "GROCERIES",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "number",
-"canBeUsedToMatch": false,
-"removed": false
-},
-{
-"id": "TRANSPORT",
-"displayName": "TRANSPORT",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "number",
-"canBeUsedToMatch": false,
-"removed": false
-},
-{
-"id": "OTHER",
-"displayName": "OTHER",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "number",
-"canBeUsedToMatch": false,
-"removed": false
-},
-{
-"id": "FUEL",
-"displayName": "FUEL",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "number",
-"canBeUsedToMatch": false,
-"removed": false
-},
-{
-"id": "ENTERTAINMENT",
-"displayName": "ENTERTAINMENT",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "number",
-"canBeUsedToMatch": false,
-"removed": false
-},
-{
-"id": "HEALTH",
-"displayName": "HEALTH",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "number",
-"canBeUsedToMatch": false,
-"removed": false
-},
-{
-"id": "HOUSING",
-"displayName": "HOUSING",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "number",
-"canBeUsedToMatch": false,
-"removed": false
-},
-{
-"id": "SHOPPING",
-"displayName": "SHOPPING",
-"required": false,
-"defaultMatch": false,
-"display": true,
-"type": "number",
-"canBeUsedToMatch": false,
-"removed": false
-}
-],
-"attemptToConvertTypes": false,
-"convertFieldsToString": false
-},
-"options": {}
-},
-"type": "n8n-nodes-base.googleSheets",
-"typeVersion": 4.7,
-"position": [
-4528,
-240
-],
-"id": "b74980ff-c415-42da-953e-307e4638add8",
-"name": "Upsert Daily Reports Sheet",
-"credentials": {
-"googleSheetsOAuth2Api": {
-"id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
-"name": "Google Sheets OAuth2"
-}
-}
-},
-{
-"parameters": {
-"resource": "file",
-"fileId": "={{ $json.message.document.file_id }}",
-"additionalFields": {}
-},
-"type": "n8n-nodes-base.telegram",
-"typeVersion": 1.2,
-"position": [
-1760,
-496
-],
-"id": "b0f97ada-83e4-4719-8794-ac400bb40a00",
-"name": "Download PDF Document",
-"webhookId": "11111111-1111-4111-8111-111111111106",
-"credentials": {
-"telegramApi": {
-"id": "YOUR_TELEGRAM_CREDENTIAL_ID",
-"name": "Telegram Bot API"
-}
-},
-"onError": "continueErrorOutput"
-},
-{
-"parameters": {
-"modelId": {
-"__rl": true,
-"value": "gpt-4.1-mini",
-"mode": "id"
-},
-"responses": {
-"values": [
-{
-"type": "file",
-"fileType": "base64",
-"fileName": "={{ $binary.data.fileName }}"
-},
-{
-"content": "Analyze the input PDF and identify all distinct receipts and payment confirmations.\n\nFor each receipt, extract the following fields:\n\n- merchant: merchant or company name.\n- date: payment or receipt date in YYYY-MM-DD format.\n- total: total payment amount as a number.\n- currency: ISO 4217 currency code.\n- items: array of strings containing purchased items or payment descriptions.\n- payment_method: "cashless", "cash", or null, based on explicit evidence.\n- category: select exactly one of the following categories:\n  Cafe, Groceries, Transport, Other, Health, Fuel, Housing, Shopping, Entertainment.\n\nCategory rules:\n- Cafe: restaurants, cafes, prepared meals.\n- Groceries: food and grocery purchases.\n- Transport: public transport, taxis, transportation services.\n- Health: medical services, pharmacies, healthcare products.\n- Fuel: vehicle fuel.\n- Housing: rent, utilities, housing expenses.\n- Shopping: clothing, electronics, household goods.\n- Entertainment: leisure and entertainment.\n- Other: expenses that cannot be reliably classified into the categories above.\n\nStrict data verification rules:\n- Extract only information supported by the document.\n- Never guess, assume, or fabricate missing values.\n- Return null whenever a value cannot be reliably determined.\n- Determine currency only from an explicit, unambiguous currency code, name, or symbol associated with the payment amount.\n- Never infer currency from language, country, merchant, bank name, or location.\n- If the currency is missing, ambiguous, or unreadable, return null.\n- Never substitute the current date for a missing date.\n- Never estimate missing or unreadable amounts.\n- Never invent merchant names, purchased items, or payment descriptions.\n- Preserve the original wording of purchased items and payment descriptions whenever readable.\n- Do not paraphrase, translate, or expand extracted descriptions.\n- Category classification is permitted only according to the Category rules.\n\nMultiple receipt rules:\n- Process each distinct receipt independently.\n- Do not treat multiple pages of the same receipt as separate receipts.\n- Do not combine unrelated receipts.\n\nOutput requirements:\n- Always return a valid JSON array.\n- Return an array even if only one receipt is detected.\n- Each object must contain exactly these keys:\n  merchant, date, total, currency, items, payment_method, category.\n- Return [] if no receipts are detected.\n- Do not return a standalone JSON object.\n- Do not include Markdown, code fences, explanations, or additional text.\n- Return JSON only."
-}
-]
-},
-"builtInTools": {},
-"options": {}
-},
-"type": "@n8n/n8n-nodes-langchain.openAi",
-"typeVersion": 2.3,
-"position": [
-1920,
-496
-],
-"id": "5a418db2-5031-4795-8d3e-a62a13044baf",
-"name": "Extract PDF Receipts",
-"credentials": {
-"openAiApi": {
-"id": "YOUR_OPENAI_CREDENTIAL_ID",
-"name": "OpenAI API"
-}
-},
-"onError": "continueErrorOutput"
-},
-{
-"parameters": {
-"jsCode": "const result = [];\n\nfor (const item of input.all()) {\n  const raw = item.json.output\n    ?.flatMap(o => o.content ?? [])\n    .find(c => c.type === 'output_text')?.text\n    ?? item.json.text;\n\n  if (typeof raw !== 'string') {\n    throw new Error('Model response not found');\n  }\n\n  const receipts = JSON.parse(\n    raw.replace(/^```(?:json)?\\s*/i, '')\n       .replace(/\\s*```/, '')\n       .trim()\n  );\n\n  if (!Array.isArray(receipts)) {\n    throw new Error('Expected a JSON array');\n  }\n\n  for (const receipt of receipts) {\n    result.push({ json: receipt });\n  }\n}\n\nif (result.length === 0) {\n  return [{ json: { amount: 0 } }];\n}\n\nreturn result;"
-},
-"type": "n8n-nodes-base.code",
-"typeVersion": 2,
-"position": [
-2224,
-496
-],
-"id": "141e4865-0cfe-43a2-ac11-ed4f437d0bf1",
-"name": "Parse PDF Receipts JSON"
-},
-{
-"parameters": {
-"documentId": {
-"__rl": true,
-"value": "YOUR_SPREADSHEET_ID",
-"mode": "id"
-},
-"sheetName": {
-"__rl": true,
-"value": "Sheet1",
-"mode": "name"
-},
-"filtersUI": {
-"values": [
-{
-"lookupColumn": "AMOUNT",
-"lookupValue": "={{ $json.amount }}"
-},
-{
-"lookupColumn": "DATE",
-"lookupValue": "={{ $json.date }}"
-},
-{
-"lookupColumn": "CURRENCY",
-"lookupValue": "={{ $json.currency }}"
-}
-]
-},
-"options": {}
-},
-"type": "n8n-nodes-base.googleSheets",
-"typeVersion": 4.7,
-"position": [
-3376,
-240
-],
-"id": "e6064bdb-6561-4549-abf3-f23ccde7ed43",
-"name": "Check Expense Duplicate in Sheets",
-"alwaysOutputData": true,
-"credentials": {
-"googleSheetsOAuth2Api": {
-"id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
-"name": "Google Sheets OAuth2"
-}
-}
-},
-{
-"parameters": {
-"conditions": {
-"options": {
-"caseSensitive": true,
-"leftValue": "",
-"typeValidation": "strict",
-"version": 4
-},
-"conditions": [
-{
-"id": "42e5a668-a250-4dce-9aa8-2767e5af4e0f",
-"leftValue": "={{ Object.keys($json).length > 0 }}",
-"rightValue": "",
-"operator": {
-"type": "boolean",
-"operation": "true",
-"singleValue": true
-}
-}
-],
-"combinator": "and"
-},
-"options": {}
-},
-"type": "n8n-nodes-base.if",
-"typeVersion": 2.4,
-"position": [
-3568,
-240
-],
-"id": "64e1cfe5-184c-4549-830d-de685dbfa46a",
-"name": "Is Duplicate Expense"
-},
-{
-"parameters": {
-"mode": "raw",
-"jsonOutput": "={{ (() => {\n  const e1 = $('Convert Amount to PLN').isExecuted ? $('Convert Amount to PLN').item?.json : null;\n  if (e1 && Object.keys(e1).length > 0) return e1;\n  return $('Set Native PLN Amount').item.json;\n})() }}",
-"options": {}
-},
-"type": "n8n-nodes-base.set",
-"typeVersion": 3.5,
-"position": [
-3776,
-240
-],
-"id": "0115c114-241d-4b26-adab-859e12abbe9b",
-"name": "Restore Prepared Expense"
-},
-{
-"parameters": {
-"assignments": {
-"assignments": [
-{
-"id": "f42a4258-c365-4df6-9139-0fc1b01ea826",
-"name": "file_unique_id",
-"value": "={{ $json.message.document?.file_unique_id ?? $json.message.photo?.[0]?.file_unique_id ?? null }}",
-"type": "string"
-}
-]
-},
-"includeOtherFields": true,
-"options": {}
-},
-"type": "n8n-nodes-base.set",
-"typeVersion": 3.5,
-"position": [
-592,
-144
-],
-"id": "1da4ad9e-66fc-4182-93a3-3fd7f803bc22",
-"name": "Extract File Unique ID"
-},
-{
-"parameters": {
-"documentId": {
-"__rl": true,
-"value": "YOUR_SPREADSHEET_ID",
-"mode": "id"
-},
-"sheetName": {
-"__rl": true,
-"value": "Sheet1",
-"mode": "name"
-},
-"filtersUI": {
-"values": [
-{
-"lookupColumn": "File_Unique_ID",
-"lookupValue": "={{ json.file_unique_id }}"
-}
-
-},
-
-},
-
-
-
-
-
-
-
-
-
-"credentials": {
-"googleSheetsOAuth2Api": {
-
-
-}
-}
-},
-{
-"parameters": {
-
-"jsonOutput": "={{ $('Extract File Unique ID').first().json }}",
-
-},
-
-
-
-
-
-
-
-
-},
-{
-"parameters": {
-"conditions": {
-"options": {
-
-
-
-
-},
-
-{
-
-"leftValue": "={{ /^(\\/(start|month|year)(\\s|$)|(Current Month|Previous Month|Two Months Ago|Current Year|Previous Year|Last 7 Days))/.test($json.message?.text ?? '') }}",
-"rightValue": "",
-"operator": {
-"type": "boolean",
-"operation": "true",
-"singleValue": true
-}
-}
-],
-"combinator": "and"
-},
-"options": {}
-},
-"type": "n8n-nodes-base.if",
-"typeVersion": 2.4,
-"position": [
-384,
-80
-],
-"id": "38cd0779-a677-463e-ab3c-271bb688cef5",
-"name": "Is Analytics Command"
-},
-{
-"parameters": {
-"documentId": {
-"__rl": true,
-"value": "YOUR_SPREADSHEET_ID",
-"mode": "id"
-},
-"sheetName": {
-"__rl": true,
-"value": "Sheet1",
-"mode": "name"
-},
-"options": {}
-},
-"type": "n8n-nodes-base.googleSheets",
-"typeVersion": 4.7,
-"position": [
-592,
-0
-],
-"id": "6244db48-15be-4c63-841a-520c7c8bf73a",
-"name": "Fetch Expenses for Report",
-"credentials": {
-"googleSheetsOAuth2Api": {
-"id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
-"name": "Google Sheets OAuth2"
-}
-}
-},
-{
-"parameters": {
-"jsCode": "const msg = ('Telegram Trigger').first().json.message;\n\nif (msg.text.trim() === '/start') {\n  return [{ json: { chat_id: msg.chat.id, text: 'Select period' } }];\n}\n\nconst now = $now.setZone('Europe/Warsaw');\n\nconst aliases = {\n  'Current Month': '/month',\n  'Previous Month': '/month prev',\n  'Two Months Ago': '/month ' + now.minus({ months: 2 }).toFormat('yyyy-MM'),\n  'Current Year': '/year ' + now.toFormat('yyyy'),\n  'Previous Year': '/year ' + now.minus({ years: 1 }).toFormat('yyyy'),\n  'Last 7 Days': '/week'\n};\n\nconst command = aliases[msg.text.trim()] ?? msg.text.trim();\nconst [cmd, arg, extra] = command.split(/\\s+/);\n\nlet period;\nlet startDate;\nlet endDate;\n\nif (!extra && cmd === '/month') {\n  if (!arg) period = now.toFormat('yyyy-MM');\n  else if (arg === 'prev') period = now.minus({ months: 1 }).toFormat('yyyy-MM');\n  else if (/^\\d{4}-(0[1-9]|1[0-2])$/.test(arg)) period = arg;\n} else if (!extra && cmd === '/year' && /^\\d{4}/.test(arg ?? '')) {\n  period = arg;\n} else if (cmd === '/week' && !arg) {\n  startDate = now.minus({ days: 6 }).toFormat('yyyy-MM-dd');\n  endDate = now.toFormat('yyyy-MM-dd');\n  period = startDate + ' — ' + endDate;\n}\n\nconst reply = text => [{ json: { chat_id: msg.chat.id, text } }];\n\nif (!period) {\n  return reply('Commands: /month, /month prev, /month 2026-11, /year 2026, Last 7 Days');\n}\n\nconst totals = new Map();\nlet total = 0;\nlet count = 0;\nlet skipped = 0;\n\nfor (const { json: row } of $input.all()) {\n  const date = String(row.DATE ?? '').trim();\n\n  if (!/^\d{4}-\d{2}-\d{2}/.test(date)) {\n    if (date) skipped++;\n    continue;\n  }\n\n  if (startDate && endDate) {\n    const day = date.slice(0, 10);\n    if (day < startDate || day > endDate) continue;\n  } else {\n    if (!date.startsWith(period + '-')) continue;\n  }\n\n  const raw = row.Amount_PLN;\n  const amount = Number(String(raw ?? '').trim().replace(/\s/g, '').replace(',', '.'));\n\n  if (raw == null || String(raw).trim() === '' || !Number.isFinite(amount)) {\n    skipped++;\n    continue;\n  }\n\n  const cents = Math.round(amount * 100);\n  const category = String(row.CATEGORY ?? '').trim() || 'Other';\n\n  totals.set(category, (totals.get(category) ?? 0) + cents);\n  total += cents;\n  count++;\n}\n\nconst money = cents => (cents / 100).toFixed(2) + ' PLN';\n\nconst lines = [...totals]\n  .sort((a, b) => b[1] - a[1])\n  .map(([k, v]) => k + ': ' + money(v));\n\nreturn reply([\n  'Expenses for ' + period,\n  'Total: ' + money(total),\n  'Records: ' + count,\n  ...lines,\n  ...(skipped ? ['Invalid rows skipped: ' + skipped] : [])\n].join('\n'));"
-},
-"type": "n8n-nodes-base.code",
-"typeVersion": 2,
-"position": [
-768,
-0
-],
-"id": "52d415c9-46a4-4f53-ac72-2ec5159a03bd",
-"name": "Build Period Analytics"
-},
-{
-"parameters": {
-"chatId": "={{ $json.chat_id }}",
-"text": "={{ $json.text }}",
-"replyMarkup": "replyKeyboard",
-"replyKeyboard": {
-"rows": [
-{
-"row": {
-"buttons": [
-{
-"text": "Last 7 Days",
-"additionalFields": {}
-},
-{
-"text": "Current Month",
-"additionalFields": {}
-},
-{
-"text": "Previous Month",
-"additionalFields": {}
-}
-]
-}
-},
-{
-"row": {
-"buttons": [
-{
-"text": "Two Months Ago",
-"additionalFields": {}
-},
-{
-"text": "Current Year",
-"additionalFields": {}
-},
-{
-"text": "Previous Year",
-"additionalFields": {}
-}
-]
-}
-}
-]
-},
-"replyKeyboardOptions": {
-"resize_keyboard": true
-},
-"additionalFields": {
-"appendAttribution": false,
-"disable_notification": false,
-"disable_web_page_preview": false
-}
-},
-"type": "n8n-nodes-base.telegram",
-"typeVersion": 1.2,
-"position": [
-944,
-0
-],
-"id": "5684294d-5a97-445a-aafd-06925e032966",
-"name": "Send Period Report and Menu",
-"webhookId": "11111111-1111-4111-8111-111111111107",
-"credentials": {
-"telegramApi": {
-"id": "YOUR_TELEGRAM_CREDENTIAL_ID",
-"name": "Telegram Bot API"
-}
-}
-},
-{
-"parameters": {
-"conditions": {
-"options": {
-"caseSensitive": true,
-"leftValue": "",
-"typeValidation": "strict",
-"version": 4
-},
-"conditions": [
-{
-"id": "c963f8ff-4b3e-4486-bc8f-913caa4196b7",
-"leftValue": "={{ $json.message?.from?.id ?? 0 }}",
-"rightValue": 0,
-"operator": {
-"type": "number",
-"operation": "equals"
-}
-}
-],
-"combinator": "and"
-},
-"options": {}
-},
-"type": "n8n-nodes-base.if",
-"typeVersion": 2.4,
-"position": [
-176,
-80
-],
-"id": "26ea77e8-587c-40e1-bca0-54778e247a9d",
-"name": "Check Authorized User"
-},
-{
-"parameters": {
-"chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
-"text": "An error occurred while processing your request. Please try again later.",
-"additionalFields": {
-"appendAttribution": false
-}
-},
-"type": "n8n-nodes-base.telegram",
-"typeVersion": 1.2,
-"position": [
-2496,
-240
-],
-"id": "ae7e8066-d1ac-40fb-b16d-a7e24c420bdc",
-"name": "Notify Processing Error",
-"webhookId": "11111111-1111-4111-8111-111111111108",
-"credentials": {
-"telegramApi": {
-"id": "YOUR_TELEGRAM_CREDENTIAL_ID",
-"name": "Telegram Bot API"
-}
-}
-},
-{
-"parameters": {
-"chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
-"text": "Duplicate expense or file ignored.",
-"additionalFields": {
-"appendAttribution": false
-}
-},
-"type": "n8n-nodes-base.telegram",
-"typeVersion": 1.2,
-"position": [
-3776,
-64
-],
-"id": "9b1385b7-13a3-4b11-94ce-e94976a13797",
-"name": "Notify Duplicate Ignored",
-"webhookId": "11111111-1111-4111-8111-111111111109",
-"credentials": {
-"telegramApi": {
-"id": "YOUR_TELEGRAM_CREDENTIAL_ID",
-"name": "Telegram Bot API"
-}
-}
-},
-{
-"parameters": {
-"conditions": {
-"options": {
-"caseSensitive": true,
-"leftValue": "",
-"typeValidation": "strict",
-"version": 4
-},
-"conditions": [
-{
-"id": "6fd78c34-aeb1-4d17-b495-ec4b26469f27",
-"leftValue": "={{ !!$json.File_Unique_ID }}",
-"rightValue": "",
-"operator": {
-"type": "boolean",
-"operation": "true",
-"singleValue": true
-}
-}
-],
-"combinator": "and"
-},
-"options": {}
-},
-"type": "n8n-nodes-base.if",
-"typeVersion": 2.4,
-"position": [
-944,
-144
-],
-"id": "067dad44-7199-4cfe-9023-52b0f5b7843b",
-"name": "Is Duplicate File"
-}
-],
-"pinData": {},
-"connections": {
-"Telegram Trigger": {
-"main": [
-[
-{
-"node": "Check Authorized User",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Route by Input Type": {
-"main": [
-[
-{
-"node": "Extract Expense Fields",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Download Voice File",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Download Receipt Image",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Download PDF Document",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Extract Expense Fields": {
-"main": [
-[
-{
-"node": "Normalize Expense Fields",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Notify Processing Error",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"OpenAI Chat Model": {
-"ai_languageModel": [
-[
-{
-"node": "Extract Expense Fields",
-"type": "ai_languageModel",
-"index": 0
-}
-]
-]
-},
-"Normalize Expense Fields": {
-"main": [
-[
-{
-"node": "Is Valid Amount",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Is Valid Amount": {
-"main": [
-[
-{
-"node": "Needs Currency Conversion",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Notify Invalid Amount",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Append Expense to Sheet1": {
-"main": [
-[
-{
-"node": "Fetch All Expenses for Summary",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Download Voice File": {
-"main": [
-[
-{
-"node": "Transcribe Voice Audio",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Notify Processing Error",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Transcribe Voice Audio": {
-"main": [
-[
-{
-"node": "Extract Expense Fields",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Notify Processing Error",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Download Receipt Image": {
-"main": [
-[
-{
-"node": "Analyze Receipt Image",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Notify Processing Error",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Analyze Receipt Image": {
-"main": [
-[
-{
-"node": "Extract Expense Fields",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Notify Processing Error",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Needs Currency Conversion": {
-"main": [
-[
-{
-"node": "Fetch NBP Exchange Rate",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Set Native PLN Amount",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Fetch NBP Exchange Rate": {
-"main": [
-[
-{
-"node": "Convert Amount to PLN",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Set Native PLN Amount": {
-"main": [
-[
-{
-"node": "Check Expense Duplicate in Sheets",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Convert Amount to PLN": {
-"main": [
-[
-{
-"node": "Check Expense Duplicate in Sheets",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Fetch All Expenses for Summary": {
-"main": [
-[
-{
-"node": "Calculate Daily Summary",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Calculate Daily Summary": {
-"main": [
-[
-{
-"node": "Upsert Daily Reports Sheet",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Upsert Daily Reports Sheet": {
-"main": [
-[
-{
-"node": "Notify Expense Recorded",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Download PDF Document": {
-"main": [
-[
-{
-"node": "Extract PDF Receipts",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Notify Processing Error",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Extract PDF Receipts": {
-"main": [
-[
-{
-"node": "Parse PDF Receipts JSON",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Notify Processing Error",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Parse PDF Receipts JSON": {
-"main": [
-[
-{
-"node": "Normalize Expense Fields",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Check Expense Duplicate in Sheets": {
-"main": [
-[
-{
-"node": "Is Duplicate Expense",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Is Duplicate Expense": {
-"main": [
-[
-{
-"node": "Notify Duplicate Ignored",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Restore Prepared Expense",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Restore Prepared Expense": {
-"main": [
-[
-{
-"node": "Append Expense to Sheet1",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Extract File Unique ID": {
-"main": [
-[
-{
-"node": "Check File Duplicate in Sheets",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Check File Duplicate in Sheets": {
-"main": [
-[
-{
-"node": "Is Duplicate File",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Restore Incoming Message": {
-"main": [
-[
-{
-"node": "Route by Input Type",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Is Analytics Command": {
-"main": [
-[
-{
-"node": "Fetch Expenses for Report",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Extract File Unique ID",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Fetch Expenses for Report": {
-"main": [
-[
-{
-"node": "Build Period Analytics",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Build Period Analytics": {
-"main": [
-[
-{
-"node": "Send Period Report and Menu",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Check Authorized User": {
-"main": [
-[
-{
-"node": "Is Analytics Command",
-"type": "main",
-"index": 0
-}
-]
-]
-},
-"Is Duplicate File": {
-"main": [
-[
-{
-"node": "Notify Duplicate Ignored",
-"type": "main",
-"index": 0
-}
-],
-[
-{
-"node": "Restore Incoming Message",
-"type": "main",
-"index": 0
-}
-]
-]
-}
-},
-"active": false,
-"settings": {
-"executionOrder": "v1",
-"binaryMode": "separate",
-"timeSavedMode": "fixed",
-"errorWorkflow": "YOUR_ERROR_WORKFLOW_ID",
-"callerPolicy": "workflowsFromSameOwner",
-"availableInMCP": false
-},
-"meta": {
-"templateCredsSetupCompleted": false,
-"instanceId": "YOUR_INSTANCE_ID"
-},
-"nodeGroups": [],
-"tags": []
+  "name": "01 - Main Expense Bot (Telegram + AI + Sheets)",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        80
+      ],
+      "id": "69ef930d-90c5-4fe2-952b-fa1ad5f23756",
+      "name": "Telegram Trigger",
+      "webhookId": "11111111-1111-4111-8111-111111111101",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "AMOUNT": "={{ $json.amount }}",
+            "DATE": "={{ $json.date?.trim() || $now.setZone('Europe/Warsaw').toFormat('yyyy-MM-dd') }}",
+            "CATEGORY": "={{ $json.category }}",
+            "CURRENCY": "={{ $json.currency }}",
+            "NOTE": "={{ $json.description }}",
+            "ACCOUNT": "={{ $json.account ?? $json.payment_method ?? 'Unknown' }}",
+            "STATUS": "Recorded",
+            "Amount_PLN": "={{ $json.amount_pln }}",
+            "File_Unique_ID": "={{ $('Extract File Unique ID').first().json.file_unique_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "AMOUNT",
+              "displayName": "AMOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DATE",
+              "displayName": "DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CATEGORY",
+              "displayName": "CATEGORY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CURRENCY",
+              "displayName": "CURRENCY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "NOTE",
+              "displayName": "NOTE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ACCOUNT",
+              "displayName": "ACCOUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "STATUS",
+              "displayName": "STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Amount_PLN",
+              "displayName": "Amount_PLN",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "File_Unique_ID",
+              "displayName": "File_Unique_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3968,
+        240
+      ],
+      "id": "1ddd4ba8-8e1f-48ca-8bb6-42b46a0e9981",
+      "name": "Append Expense to Sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text ?? '' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "e58921c2-1fa8-44bd-9a43-5a1c871a52c5"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "7dffb22a-07a0-4006-be25-39509854e207",
+                    "leftValue": "={{ $json.message.voice?.file_id ?? '' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "2be4aed9-d47a-4e54-a95d-5588ec8d2254",
+                    "leftValue": "={{ !!$json.message?.photo?.last()?.file_id || !!$json.message?.document?.mime_type?.startsWith('image/') }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "725f477a-e509-408c-9477-0993c1fd7767",
+                    "leftValue": "={{ $json.message?.document?.mime_type === 'application/pdf' || /\\.pdf$/i.test($json.message?.document?.file_name ?? '') }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1552,
+        112
+      ],
+      "id": "282ee5b9-345d-42c7-9d4d-f07c04a8c355",
+      "name": "Route by Input Type"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.text ?? $json.message?.text ?? $json.content?.[0]?.text ?? $json[0]?.content?.[0]?.text ?? '' }}",
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"amount\": {\n      \"type\": [\"number\", \"null\"],\n      \"description\": \"Expense amount regardless of word order. Recognize numbers written in digits or words. Return null if missing or ambiguous. Never invent an amount.\"\n    },\n    \"description\": {\n      \"type\": \"string\",\n      \"description\": \"Extract only the expense description in the original language. Exclude the amount, currency, date, payment method and explicitly specified category, including category names written in other languages or different letter cases. Do not duplicate category labels in the description. Preserve meaningful product and merchant names. Examples: 'чай кафе 13' -> 'чай'; 'кофе Cafe 24' -> 'кофе'; 'Groceries молоко 8 PLN' -> 'молоко'. Do not invent information.\"\n    },\n    \"category\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"Cafe\",\n        \"Groceries\",\n        \"Transport\",\n        \"Other\",\n        \"Health\",\n        \"Fuel\",\n        \"Housing\",\n        \"Shopping\",\n        \"Entertainment\"\n      ],\n      \"description\": \"Use the explicitly specified category if valid. Otherwise classify by meaning, recognizing different languages, transliterations and spelling errors. Cafe: restaurants, cafes, fast food, burgers, pizza, takeaway and prepared meals. Groceries: supermarket purchases and food ingredients. Transport: public transport, taxis and tickets. Fuel: petrol, diesel and vehicle charging. Health: medicine, doctors and medical services. Entertainment: cinema, games, concerts and leisure. Housing: rent, utilities and home maintenance. Shopping: clothing, electronics and personal goods. Other: expenses that do not fit any defined category. Use Other only as a last resort.\"\n    },\n    \"currency\": {\n      \"type\": \"string\",\n      \"description\": \"ISO 4217 3-letter currency code. Recognize currency names, abbreviations, colloquialisms, and symbols in any language and normalize them to their standard ISO 4217 code (e.g., 'dollar', 'bucks', '$' -> 'USD'; 'euro', '€' -> 'EUR'; 'zloty', 'zl', 'zł' -> 'PLN'; 'hryvnia', 'hrn', '₴' -> 'UAH'; 'riyal', 'SR' -> 'SAR'). Default to PLN if unspecified.\"\n    },\n    \"account\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"Cash\",\n        \"Card\",\n        \"Unknown\"\n      ],\n      \"description\": \"Payment method. Use Unknown if unspecified.\"\n    },\n    \"date\": {\n      \"type\": [\"string\", \"null\"],\n      \"description\": \"Explicit expense date in YYYY-MM-DD format. Return null if unspecified or ambiguous.\"\n    }\n  },\n  \"required\": [\n    \"amount\",\n    \"description\",\n    \"category\",\n    \"currency\",\n    \"account\",\n    \"date\"\n  ],\n  \"additionalProperties\": false\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        2176,
+        96
+      ],
+      "id": "e6d82852-6bac-41f5-9b28-e4c6ce4fd298",
+      "name": "Extract Expense Fields",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "id"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2176,
+        240
+      ],
+      "id": "e84c5df4-8e8b-4b92-88be-53ba54032be1",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ (() => {\n  const d = $json.output ?? $json;\n  const m = $('Telegram Trigger').first().json.message;\n  return {\n    amount: d.amount ?? d.total ?? null,\n    description: d.description ?? [d.merchant, ...(d.items ?? [])].filter(Boolean).join(' — '),\n    category: d.category ?? null,\n    currency: d.currency ?? 'PLN',\n    account: d.account ?? null,\n    payment_method: d.payment_method ?? null,\n    date: d.date ?? (m.photo?.length || m.document ? null : $now.setZone('Europe/Warsaw').toFormat('yyyy-MM-dd'))\n  };\n})() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2496,
+        96
+      ],
+      "id": "1b53f4b1-274e-404b-8bf2-dfe2c05600ed",
+      "name": "Normalize Expense Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d3931548-860e-4737-a76a-c49163dd105d",
+              "leftValue": "={{ $json.amount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2672,
+        96
+      ],
+      "id": "c8627b2b-fa9a-46f3-8117-24b618df7921",
+      "name": "Is Valid Amount"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "Expense successfully recorded.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4720,
+        240
+      ],
+      "id": "7ab52908-6e11-464d-8d5d-eef49740bb10",
+      "name": "Notify Expense Recorded",
+      "webhookId": "11111111-1111-4111-8111-111111111102",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "Invalid or missing expense amount. Please enter a valid amount. Example: Tea Cafe 14.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2848,
+        240
+      ],
+      "id": "bb9c1cb1-e828-4a69-a6b7-d7c356a4b0d7",
+      "name": "Notify Invalid Amount",
+      "webhookId": "11111111-1111-4111-8111-111111111103",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        176
+      ],
+      "id": "e9718e44-aca1-4015-9e0d-082499cc0abe",
+      "name": "Download Voice File",
+      "webhookId": "11111111-1111-4111-8111-111111111104",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot API"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1920,
+        176
+      ],
+      "id": "0ce813bb-a1ab-4b0a-8490-c9eb5c9f4fae",
+      "name": "Transcribe Voice Audio",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.photo?.at(-1)?.file_id ?? $json.message.document?.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        336
+      ],
+      "id": "7577a2ad-f0f8-4c47-84d7-973a5ba17c3a",
+      "name": "Download Receipt Image",
+      "webhookId": "11111111-1111-4111-8111-111111111105",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot API"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "id"
+        },
+        "text": "Strict data verification rules:\n- Extract only information supported by the document.\n- Never guess, assume, or fabricate missing values.\n- Return null whenever a value cannot be reliably determined.\n- Determine currency only from an explicit, unambiguous currency code, name, or symbol associated with the payment amount.\n- Never infer currency from language, country, merchant, bank name, or location.\n- If the currency is missing, ambiguous, or unreadable, return null.\n- Never substitute the current date for a missing date.\n- Never estimate missing or unreadable amounts.\n- Never invent merchant names, purchased items, or payment descriptions.\n- Preserve the original wording of purchased items and payment descriptions whenever readable.\n- Do not paraphrase, translate, or expand extracted descriptions.\n- Category classification is permitted only according to the Category rules.",
+        "inputType": "base64",
+        "options": {
+          "maxTokens": 1000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1920,
+        336
+      ],
+      "id": "cd014d11-956f-4319-822f-672c49f90bc3",
+      "name": "Analyze Receipt Image",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "486e8560-2c3a-440a-9cf1-61776d581800",
+              "leftValue": "={{ $json.currency }}",
+              "rightValue": "PLN",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "e1f5b75f-7787-4545-ab5c-f150ba19f4ee",
+              "leftValue": "={{ !!$json.currency }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2848,
+        96
+      ],
+      "id": "34dded9d-a740-4b57-8cfe-2971572b7d63",
+      "name": "Needs Currency Conversion"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.nbp.pl/api/exchangerates/rates/a/' + $json.currency + '/?format=json' }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3040,
+        96
+      ],
+      "id": "16519fce-310e-4aa3-8cf3-5ea562445c5c",
+      "name": "Fetch NBP Exchange Rate"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ {\n  ...$('Needs Currency Conversion').item.json,\n  amount_pln: Math.round($('Needs Currency Conversion').item.json.amount * $json.rates[0].mid * 100) / 100\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3216,
+        96
+      ],
+      "id": "a9e33f59-9c79-4be0-94ba-1a19723be0b2",
+      "name": "Convert Amount to PLN"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ {\n  ...$json,\n  amount_pln: $json.currency === 'PLN' && $json.amount != null\n    ? Number($json.amount)\n    : null\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3040,
+        240
+      ],
+      "id": "2f46b533-c824-46b5-a08e-29f918393ed9",
+      "name": "Set Native PLN Amount"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4160,
+        240
+      ],
+      "id": "344aa9b8-44e9-4712-8eeb-61ef20a6ad17",
+      "name": "Fetch All Expenses for Summary",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const date = String($('Append Expense to Sheet1').first().json.DATE ?? '').trim().slice(0, 10) || $now.setZone('Europe/Warsaw').toFormat('yyyy-MM-dd');\nconst rows = $input.all().map(item => item.json);\n\nlet total = 0;\nlet transactions = 0;\nlet skipped = 0;\nconst categories = Object.create(null);\n\nfor (const row of rows) {\n  const rowDate = String(row.DATE ?? row.Date ?? '').trim();\n\n  if (rowDate.slice(0, 10) !== date) continue;\n\n  const raw = row.Amount_PLN ?? row.AMOUNT_PLN;\n\n  if (raw == null || String(raw).trim() === '') {\n    skipped++;\n    continue;\n  }\n\n  const amount = Number(String(raw).replace(',', '.'));\n\n  if (!Number.isFinite(amount)) {\n    skipped++;\n    continue;\n  }\n\n  const cents = Math.round(amount * 100);\n  const category = row.CATEGORY || 'Other';\n\n  total += cents;\n  transactions++;\n  categories[category] = (categories[category] || 0) + cents;\n}\n\nreturn [{\n  json: {\n    date,\n    total_pln: total / 100,\n    transactions,\n    skipped_transactions: skipped,\n    categories: Object.fromEntries(\n      Object.entries(categories).map(([key, value]) => [key, value / 100])\n    )\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4352,
+        240
+      ],
+      "id": "2011385e-d7eb-4fca-b547-197fb10cbd0e",
+      "name": "Calculate Daily Summary"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Daily Reports",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "DATE": "={{ $json.date }}",
+            "TOTAL": "={{ $json.total_pln }}",
+            "CURRENCY": "PLN",
+            "TRANSACTIONS": "={{ $json.transactions }}",
+            "CAFE": "={{ $json.categories.Cafe ?? 0 }}",
+            "GROCERIES": "={{ $json.categories.Groceries ?? 0 }}",
+            "TRANSPORT": "={{ $json.categories.Transport ?? 0 }}",
+            "OTHER": "={{ $json.categories.Other ?? 0 }}",
+            "FUEL": "={{ $json.categories.Fuel ?? 0 }}",
+            "ENTERTAINMENT": "={{ $json.categories.Entertainment ?? 0 }}",
+            "HEALTH": "={{ $json.categories.Health ?? 0 }}",
+            "HOUSING": "={{ $json.categories.Housing ?? 0 }}",
+            "SHOPPING": "={{ $json.categories.Shopping ?? 0 }}"
+          },
+          "matchingColumns": [
+            "DATE"
+          ],
+          "schema": [
+            {
+              "id": "DATE",
+              "displayName": "DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TOTAL",
+              "displayName": "TOTAL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "CURRENCY",
+              "displayName": "CURRENCY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "TRANSACTIONS",
+              "displayName": "TRANSACTIONS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "CAFE",
+              "displayName": "CAFE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "GROCERIES",
+              "displayName": "GROCERIES",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "TRANSPORT",
+              "displayName": "TRANSPORT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "OTHER",
+              "displayName": "OTHER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "FUEL",
+              "displayName": "FUEL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "ENTERTAINMENT",
+              "displayName": "ENTERTAINMENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "HEALTH",
+              "displayName": "HEALTH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "HOUSING",
+              "displayName": "HOUSING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "SHOPPING",
+              "displayName": "SHOPPING",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4528,
+        240
+      ],
+      "id": "b74980ff-c415-42da-953e-307e4638add8",
+      "name": "Upsert Daily Reports Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.document.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        496
+      ],
+      "id": "b0f97ada-83e4-4719-8794-ac400bb40a00",
+      "name": "Download PDF Document",
+      "webhookId": "11111111-1111-4111-8111-111111111106",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot API"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "id"
+        },
+        "responses": {
+          "values": [
+            {
+              "type": "file",
+              "fileType": "base64",
+              "fileName": "={{ $binary.data.fileName }}"
+            },
+            {
+              "content": "Analyze the input PDF and identify all distinct receipts and payment confirmations.\n\nFor each receipt, extract the following fields:\n\n- merchant: merchant or company name.\n- date: payment or receipt date in YYYY-MM-DD format.\n- total: total payment amount as a number.\n- currency: ISO 4217 currency code.\n- items: array of strings containing purchased items or payment descriptions.\n- payment_method: \"cashless\", \"cash\", or null, based on explicit evidence.\n- category: select exactly one of the following categories:\n  Cafe, Groceries, Transport, Other, Health, Fuel, Housing, Shopping, Entertainment.\n\nCategory rules:\n- Cafe: restaurants, cafes, prepared meals.\n- Groceries: food and grocery purchases.\n- Transport: public transport, taxis, transportation services.\n- Health: medical services, pharmacies, healthcare products.\n- Fuel: vehicle fuel.\n- Housing: rent, utilities, housing expenses.\n- Shopping: clothing, electronics, household goods.\n- Entertainment: leisure and entertainment.\n- Other: expenses that cannot be reliably classified into the categories above.\n\nStrict data verification rules:\n- Extract only information supported by the document.\n- Never guess, assume, or fabricate missing values.\n- Return null whenever a value cannot be reliably determined.\n- Determine currency only from an explicit, unambiguous currency code, name, or symbol associated with the payment amount.\n- Never infer currency from language, country, merchant, bank name, or location.\n- If the currency is missing, ambiguous, or unreadable, return null.\n- Never substitute the current date for a missing date.\n- Never estimate missing or unreadable amounts.\n- Never invent merchant names, purchased items, or payment descriptions.\n- Preserve the original wording of purchased items and payment descriptions whenever readable.\n- Do not paraphrase, translate, or expand extracted descriptions.\n- Category classification is permitted only according to the Category rules.\n\nMultiple receipt rules:\n- Process each distinct receipt independently.\n- Do not treat multiple pages of the same receipt as separate receipts.\n- Do not combine unrelated receipts.\n\nOutput requirements:\n- Always return a valid JSON array.\n- Return an array even if only one receipt is detected.\n- Each object must contain exactly these keys:\n  merchant, date, total, currency, items, payment_method, category.\n- Return [] if no receipts are detected.\n- Do not return a standalone JSON object.\n- Do not include Markdown, code fences, explanations, or additional text.\n- Return JSON only."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1920,
+        496
+      ],
+      "id": "5a418db2-5031-4795-8d3e-a62a13044baf",
+      "name": "Extract PDF Receipts",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const result = [];\n\nfor (const item of $input.all()) {\n  const raw = item.json.output\n    ?.flatMap(o => o.content ?? [])\n    .find(c => c.type === 'output_text')?.text\n    ?? item.json.text;\n\n  if (typeof raw !== 'string') {\n    throw new Error('Model response not found');\n  }\n\n  const receipts = JSON.parse(\n    raw.replace(/^```(?:json)?\\s*/i, '')\n       .replace(/\\s*```$/, '')\n       .trim()\n  );\n\n  if (!Array.isArray(receipts)) {\n    throw new Error('Expected a JSON array');\n  }\n\n  for (const receipt of receipts) {\n    result.push({ json: receipt });\n  }\n}\n\nif (result.length === 0) {\n  return [{ json: { amount: 0 } }];\n}\n\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2224,
+        496
+      ],
+      "id": "141e4865-0cfe-43a2-ac11-ed4f437d0bf1",
+      "name": "Parse PDF Receipts JSON"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "AMOUNT",
+              "lookupValue": "={{ $json.amount }}"
+            },
+            {
+              "lookupColumn": "DATE",
+              "lookupValue": "={{ $json.date }}"
+            },
+            {
+              "lookupColumn": "CURRENCY",
+              "lookupValue": "={{ $json.currency }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3376,
+        240
+      ],
+      "id": "e6064bdb-6561-4549-abf3-f23ccde7ed43",
+      "name": "Check Expense Duplicate in Sheets",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "42e5a668-a250-4dce-9aa8-2767e5af4e0f",
+              "leftValue": "={{ Object.keys($json).length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        3568,
+        240
+      ],
+      "id": "64e1cfe5-184c-4549-830d-de685dbfa46a",
+      "name": "Is Duplicate Expense"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ (() => {\n  const e1 = $('Convert Amount to PLN').isExecuted ? $('Convert Amount to PLN').item?.json : null;\n  if (e1 && Object.keys(e1).length > 0) return e1;\n  return $('Set Native PLN Amount').item.json;\n})() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3776,
+        240
+      ],
+      "id": "0115c114-241d-4b26-adab-859e12abbe9b",
+      "name": "Restore Prepared Expense"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f42a4258-c365-4df6-9139-0fc1b01ea826",
+              "name": "file_unique_id",
+              "value": "={{ $json.message.document?.file_unique_id ?? $json.message.photo?.[0]?.file_unique_id ?? null }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        592,
+        144
+      ],
+      "id": "1da4ad9e-66fc-4182-93a3-3fd7f803bc22",
+      "name": "Extract File Unique ID"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "File_Unique_ID",
+              "lookupValue": "={{ $json.file_unique_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        768,
+        144
+      ],
+      "id": "2719e005-b1ad-427b-b5c7-004bc053bb4d",
+      "name": "Check File Duplicate in Sheets",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $('Extract File Unique ID').first().json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1168,
+        144
+      ],
+      "id": "125ff3b1-7c66-4b03-8939-15aff1a3f9fe",
+      "name": "Restore Incoming Message"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2a806623-c4a3-4327-970d-97b974617057",
+              "leftValue": "={{ /^(\\/(start|month|year)(\\s|$)|(Current Month|Previous Month|Two Months Ago|Current Year|Previous Year|Last 7 Days)$)/.test($json.message?.text ?? '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        384,
+        80
+      ],
+      "id": "38cd0779-a677-463e-ab3c-271bb688cef5",
+      "name": "Is Analytics Command"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        592,
+        0
+      ],
+      "id": "6244db48-15be-4c63-841a-520c7c8bf73a",
+      "name": "Fetch Expenses for Report",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const msg = $('Telegram Trigger').first().json.message;\n\nif (msg.text.trim() === '/start') {\n  return [{ json: { chat_id: msg.chat.id, text: 'Select period' } }];\n}\n\nconst now = $now.setZone('Europe/Warsaw');\n\nconst aliases = {\n  'Current Month': '/month',\n  'Previous Month': '/month prev',\n  'Two Months Ago': '/month ' + now.minus({ months: 2 }).toFormat('yyyy-MM'),\n  'Current Year': '/year ' + now.toFormat('yyyy'),\n  'Previous Year': '/year ' + now.minus({ years: 1 }).toFormat('yyyy'),\n  'Last 7 Days': '/week'\n};\n\nconst command = aliases[msg.text.trim()] ?? msg.text.trim();\nconst [cmd, arg, extra] = command.split(/\\s+/);\n\nlet period;\nlet startDate;\nlet endDate;\n\nif (!extra && cmd === '/month') {\n  if (!arg) period = now.toFormat('yyyy-MM');\n  else if (arg === 'prev') period = now.minus({ months: 1 }).toFormat('yyyy-MM');\n  else if (/^\\d{4}-(0[1-9]|1[0-2])$/.test(arg)) period = arg;\n} else if (!extra && cmd === '/year' && /^\\d{4}$/.test(arg ?? '')) {\n  period = arg;\n} else if (cmd === '/week' && !arg) {\n  startDate = now.minus({ days: 6 }).toFormat('yyyy-MM-dd');\n  endDate = now.toFormat('yyyy-MM-dd');\n  period = startDate + ' — ' + endDate;\n}\n\nconst reply = text => [{ json: { chat_id: msg.chat.id, text } }];\n\nif (!period) {\n  return reply('Commands: /month, /month prev, /month 2026-11, /year 2026, Last 7 Days');\n}\n\nconst totals = new Map();\nlet total = 0;\nlet count = 0;\nlet skipped = 0;\n\nfor (const { json: row } of $input.all()) {\n  const date = String(row.DATE ?? '').trim();\n\n  if (!/^\\d{4}-\\d{2}-\\d{2}/.test(date)) {\n    if (date) skipped++;\n    continue;\n  }\n\n  if (startDate && endDate) {\n    const day = date.slice(0, 10);\n    if (day < startDate || day > endDate) continue;\n  } else {\n    if (!date.startsWith(period + '-')) continue;\n  }\n\n  const raw = row.Amount_PLN;\n  const amount = Number(String(raw ?? '').trim().replace(/\\s/g, '').replace(',', '.'));\n\n  if (raw == null || String(raw).trim() === '' || !Number.isFinite(amount)) {\n    skipped++;\n    continue;\n  }\n\n  const cents = Math.round(amount * 100);\n  const category = String(row.CATEGORY ?? '').trim() || 'Other';\n\n  totals.set(category, (totals.get(category) ?? 0) + cents);\n  total += cents;\n  count++;\n}\n\nconst money = cents => (cents / 100).toFixed(2) + ' PLN';\n\nconst lines = [...totals]\n  .sort((a, b) => b[1] - a[1])\n  .map(([k, v]) => k + ': ' + money(v));\n\nreturn reply([\n  'Expenses for ' + period,\n  'Total: ' + money(total),\n  'Records: ' + count,\n  ...lines,\n  ...(skipped ? ['Invalid rows skipped: ' + skipped] : [])\n].join('\\n'));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        768,
+        0
+      ],
+      "id": "52d415c9-46a4-4f53-ac72-2ec5159a03bd",
+      "name": "Build Period Analytics"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "replyMarkup": "replyKeyboard",
+        "replyKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Last 7 Days",
+                    "additionalFields": {}
+                  },
+                  {
+                    "text": "Current Month",
+                    "additionalFields": {}
+                  },
+                  {
+                    "text": "Previous Month",
+                    "additionalFields": {}
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Two Months Ago",
+                    "additionalFields": {}
+                  },
+                  {
+                    "text": "Current Year",
+                    "additionalFields": {}
+                  },
+                  {
+                    "text": "Previous Year",
+                    "additionalFields": {}
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "replyKeyboardOptions": {
+          "resize_keyboard": true
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_notification": false,
+          "disable_web_page_preview": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        944,
+        0
+      ],
+      "id": "5684294d-5a97-445a-aafd-06925e032966",
+      "name": "Send Period Report and Menu",
+      "webhookId": "11111111-1111-4111-8111-111111111107",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c963f8ff-4b3e-4486-bc8f-913caa4196b7",
+              "leftValue": "={{ $json.message?.from?.id ?? 0 }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        176,
+        80
+      ],
+      "id": "26ea77e8-587c-40e1-bca0-54778e247a9d",
+      "name": "Check Authorized User"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "An error occurred while processing your request. Please try again later.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2496,
+        240
+      ],
+      "id": "ae7e8066-d1ac-40fb-b16d-a7e24c420bdc",
+      "name": "Notify Processing Error",
+      "webhookId": "11111111-1111-4111-8111-111111111108",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "Duplicate expense or file ignored.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3776,
+        64
+      ],
+      "id": "9b1385b7-13a3-4b11-94ce-e94976a13797",
+      "name": "Notify Duplicate Ignored",
+      "webhookId": "11111111-1111-4111-8111-111111111109",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "6fd78c34-aeb1-4d17-b495-ec4b26469f27",
+              "leftValue": "={{ !!$json.File_Unique_ID }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        944,
+        144
+      ],
+      "id": "067dad44-7199-4cfe-9023-52b0f5b7843b",
+      "name": "Is Duplicate File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Check Authorized User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Input Type": {
+      "main": [
+        [
+          {
+            "node": "Extract Expense Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download Voice File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download Receipt Image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download PDF Document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Expense Fields": {
+      "main": [
+        [
+          {
+            "node": "Normalize Expense Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Processing Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract Expense Fields",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Expense Fields": {
+      "main": [
+        [
+          {
+            "node": "Is Valid Amount",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid Amount": {
+      "main": [
+        [
+          {
+            "node": "Needs Currency Conversion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Invalid Amount",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Expense to Sheet1": {
+      "main": [
+        [
+          {
+            "node": "Fetch All Expenses for Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Voice File": {
+      "main": [
+        [
+          {
+            "node": "Transcribe Voice Audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Processing Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe Voice Audio": {
+      "main": [
+        [
+          {
+            "node": "Extract Expense Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Processing Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Receipt Image": {
+      "main": [
+        [
+          {
+            "node": "Analyze Receipt Image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Processing Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Receipt Image": {
+      "main": [
+        [
+          {
+            "node": "Extract Expense Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Processing Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Currency Conversion": {
+      "main": [
+        [
+          {
+            "node": "Fetch NBP Exchange Rate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Native PLN Amount",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch NBP Exchange Rate": {
+      "main": [
+        [
+          {
+            "node": "Convert Amount to PLN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Native PLN Amount": {
+      "main": [
+        [
+          {
+            "node": "Check Expense Duplicate in Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Amount to PLN": {
+      "main": [
+        [
+          {
+            "node": "Check Expense Duplicate in Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch All Expenses for Summary": {
+      "main": [
+        [
+          {
+            "node": "Calculate Daily Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Daily Summary": {
+      "main": [
+        [
+          {
+            "node": "Upsert Daily Reports Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Daily Reports Sheet": {
+      "main": [
+        [
+          {
+            "node": "Notify Expense Recorded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download PDF Document": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF Receipts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Processing Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF Receipts": {
+      "main": [
+        [
+          {
+            "node": "Parse PDF Receipts JSON",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Processing Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse PDF Receipts JSON": {
+      "main": [
+        [
+          {
+            "node": "Normalize Expense Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Expense Duplicate in Sheets": {
+      "main": [
+        [
+          {
+            "node": "Is Duplicate Expense",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Duplicate Expense": {
+      "main": [
+        [
+          {
+            "node": "Notify Duplicate Ignored",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Restore Prepared Expense",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Prepared Expense": {
+      "main": [
+        [
+          {
+            "node": "Append Expense to Sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract File Unique ID": {
+      "main": [
+        [
+          {
+            "node": "Check File Duplicate in Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check File Duplicate in Sheets": {
+      "main": [
+        [
+          {
+            "node": "Is Duplicate File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Incoming Message": {
+      "main": [
+        [
+          {
+            "node": "Route by Input Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Analytics Command": {
+      "main": [
+        [
+          {
+            "node": "Fetch Expenses for Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract File Unique ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Expenses for Report": {
+      "main": [
+        [
+          {
+            "node": "Build Period Analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Period Analytics": {
+      "main": [
+        [
+          {
+            "node": "Send Period Report and Menu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Authorized User": {
+      "main": [
+        [
+          {
+            "node": "Is Analytics Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Duplicate File": {
+      "main": [
+        [
+          {
+            "node": "Notify Duplicate Ignored",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Restore Incoming Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "YOUR_ERROR_WORKFLOW_ID",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "YOUR_INSTANCE_ID"
+  },
+  "nodeGroups": [],
+  "tags": []
 }
