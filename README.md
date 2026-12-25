@@ -50,7 +50,7 @@ The project is organized into four modular n8n workflows:
 │                                                │                          │
 │                  ┌──────────┬──────────────────┴─────┬──────────┐         │
 │                  ▼          ▼                        ▼          ▼         │
-│                Text       Voice                    Photo    PDF, file     │
+│                Text       Voice                Photo, image  PDF, file    │
 │                  │      (Whisper)             (gpt-4.1-mini)(gpt-4.1-mini)│
 │                  └──────────┴──────────────────┬─────┴──────────┘         │
 │                                                ▼                          │
