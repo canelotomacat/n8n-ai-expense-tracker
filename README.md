@@ -50,8 +50,8 @@ The project is organized into four modular n8n workflows:
 │                                                │                          │
 │                  ┌──────────┬──────────────────┴─────┬──────────┐         │
 │                  ▼          ▼                        ▼          ▼         │
-│                Text       Voice                    Photo       PDF        │
-│                  │      (Whisper)              (gpt-4.1-mini)(gpt-4.1-mini)│
+│                Text       Voice                    Photo    PDF, file     │
+│                  │      (Whisper)             (gpt-4.1-mini)(gpt-4.1-mini)│
 │                  └──────────┴──────────────────┬─────┴──────────┘         │
 │                                                ▼                          │
 │                        Extract Expense Fields (gpt-4.1-mini)              │
