@@ -1,0 +1,416 @@
+{
+"name": "02 - Daily Expense Analytics & Budget Alert",
+"nodes": [
+{
+"parameters": {
+"rule": {
+"interval": [
+{
+"triggerAtHour": 22
+}
+]
+}
+},
+"type": "n8n-nodes-base.scheduleTrigger",
+"typeVersion": 1.4,
+"position": [
+0,
+16
+],
+"id": "75aa006a-284f-4dd5-97e0-8f2a1a21b028",
+"name": "Daily 22-00 Schedule Trigger"
+},
+{
+"parameters": {
+"documentId": {
+"__rl": true,
+"value": "YOUR_SPREADSHEET_ID",
+"mode": "id"
+},
+"sheetName": {
+"__rl": true,
+"value": "Sheet1",
+"mode": "name"
+},
+"options": {}
+},
+"type": "n8n-nodes-base.googleSheets",
+"typeVersion": 4.7,
+"position": [
+224,
+16
+],
+"id": "666b27bd-c126-4091-8642-5b8252683a2b",
+"name": "Fetch Expenses from Sheet1",
+"credentials": {
+"googleSheetsOAuth2Api": {
+"id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+"name": "Google Sheets OAuth2"
+}
+}
+},
+{
+"parameters": {
+"jsCode": "const date = $now.setZone('Europe/Warsaw').toFormat('yyyy-MM-dd');\nconst rows =$input.all().map(item => item.json);\n\nlet total = 0;\nlet transactions = 0;\nlet skipped = 0;\nconst categories = Object.create(null);\n\nfor (const row of rows) {\n  const rowDate = String(row.DATE ?? row.Date ?? '').trim();\n\n  if (rowDate.slice(0, 10) !== date) continue;\n\n  const raw = row.Amount_PLN ?? row.AMOUNT_PLN;\n\n  if (raw == null || String(raw).trim() === '') {\n    skipped++;\n    continue;\n  }\n\n  const amount = Number(String(raw).replace(',', '.'));\n\n  if (!Number.isFinite(amount)) {\n    skipped++;\n    continue;\n  }\n\n  const cents = Math.round(amount * 100);\n  const category = row.CATEGORY || 'Other';\n\n  total += cents;\n  transactions++;\n  categories[category] = (categories[category] || 0) + cents;\n}\n\nreturn [{\n  json: {\n    date,\n    total_pln: total / 100,\n    transactions,\n    skipped_transactions: skipped,\n    categories: Object.fromEntries(\n      Object.entries(categories).map(([key, value]) => [key, value / 100])\n    )\n  }\n}];"
+},
+"type": "n8n-nodes-base.code",
+"typeVersion": 2,
+"position": [
+448,
+16
+],
+"id": "81517f84-ae77-4a51-8fc1-c4c24a9058cb",
+"name": "Calculate Daily Summary"
+},
+{
+"parameters": {
+"chatId": "YOUR_TELEGRAM_CHAT_ID",
+"text": "=Daily Expense Report\nDate: {{ ('Calculate Daily Summary').first().json.date }}\nTotal: {{('Calculate Daily Summary').first().json.total_pln.toFixed(2) }} PLN\nTransactions: {{ ('Calculate Daily Summary').first().json.transactions }}\n\nExpenses by category:\n{{ Object.entries(('Calculate Daily Summary').first().json.categories).map(([name, amount]) => name + ': ' + amount.toFixed(2) + ' PLN').join('\n') }}",
+"additionalFields": {
+"appendAttribution": false
+}
+},
+"type": "n8n-nodes-base.telegram",
+"typeVersion": 1.2,
+"position": [
+864,
+16
+],
+"id": "6e46c609-507f-4dd2-aa77-c7c857707ef2",
+"name": "Send Daily Report",
+"webhookId": "22222222-2222-4222-8222-222222222201",
+"credentials": {
+"telegramApi": {
+"id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+"name": "Telegram Bot API"
+}
+}
+},
+{
+"parameters": {
+"operation": "appendOrUpdate",
+"documentId": {
+"__rl": true,
+"value": "YOUR_SPREADSHEET_ID",
+"mode": "id"
+},
+"sheetName": {
+"__rl": true,
+"value": "Daily Reports",
+"mode": "name"
+},
+"columns": {
+"mappingMode": "defineBelow",
+"value": {
+"DATE": "={{ $json.date }}",
+"TOTAL": "={{ $json.total_pln }}",
+"CURRENCY": "PLN",
+"TRANSACTIONS": "={{ $json.transactions }}",
+"CAFE": "={{ $json.categories.Cafe ?? 0 }}",
+"GROCERIES": "={{ $json.categories.Groceries ?? 0 }}",
+"TRANSPORT": "={{ $json.categories.Transport ?? 0 }}",
+"OTHER": "={{ $json.categories.Other ?? 0 }}",
+"FUEL": "={{ $json.categories.Fuel ?? 0 }}",
+"ENTERTAINMENT": "={{ $json.categories.Entertainment ?? 0 }}",
+"HEALTH": "={{ $json.categories.Health ?? 0 }}",
+"HOUSING": "={{ $json.categories.Housing ?? 0 }}",
+"SHOPPING": "={{ $json.categories.Shopping ?? 0 }}"
+},
+"matchingColumns": [
+"DATE"
+],
+"schema": [
+{
+"id": "DATE",
+"displayName": "DATE",
+"required": false,
+"defaultMatch": false,
+"display": true,
+"type": "string",
+"canBeUsedToMatch": true,
+"removed": false
+},
+{
+"id": "TOTAL",
+"displayName": "TOTAL",
+"required": false,
+"defaultMatch": false,
+"display": true,
+"type": "number",
+"canBeUsedToMatch": false,
+"removed": false
+},
+{
+"id": "CURRENCY",
+"displayName": "CURRENCY",
+"required": false,
+"defaultMatch": false,
+"display": true,
+"type": "string",
+"canBeUsedToMatch": false,
+"removed": false
+},
+{
+"id": "TRANSACTIONS",
+"displayName": "TRANSACTIONS",
+"required": false,
+"defaultMatch": false,
+"display": true,
+"type": "number",
+"canBeUsedToMatch": false,
+"removed": false
+},
+{
+"id": "CAFE",
+"displayName": "CAFE",
+"required": false,
+"defaultMatch": false,
+"display": true,
+"type": "number",
+"canBeUsedToMatch": false,
+"removed": false
+},
+{
+"id": "GROCERIES",
+"displayName": "GROCERIES",
+"required": false,
+"defaultMatch": false,
+"display": true,
+"type": "number",
+"canBeUsedToMatch": false,
+"removed": false
+},
+{
+"id": "TRANSPORT",
+"displayName": "TRANSPORT",
+"required": false,
+"defaultMatch": false,
+"display": true,
+"type": "number",
+"canBeUsedToMatch": false,
+"removed": false
+},
+{
+"id": "OTHER",
+"displayName": "OTHER",
+"required": false,
+"defaultMatch": false,
+"display": true,
+"type": "number",
+"canBeUsedToMatch": false,
+"removed": false
+},
+{
+"id": "FUEL",
+"displayName": "FUEL",
+"required": false,
+"defaultMatch": false,
+"display": true,
+"type": "number",
+"canBeUsedToMatch": false,
+"removed": false
+},
+{
+"id": "ENTERTAINMENT",
+"displayName": "ENTERTAINMENT",
+"required": false,
+"defaultMatch": false,
+"display": true,
+"type": "number",
+"canBeUsedToMatch": false,
+"removed": false
+},
+{
+"id": "HEALTH",
+"displayName": "HEALTH",
+"required": false,
+"defaultMatch": false,
+"display": true,
+"type": "number",
+"canBeUsedToMatch": false,
+"removed": false
+},
+{
+"id": "HOUSING",
+"displayName": "HOUSING",
+"required": false,
+"defaultMatch": false,
+"display": true,
+"type": "number",
+"canBeUsedToMatch": false,
+"removed": false
+},
+{
+"id": "SHOPPING",
+"displayName": "SHOPPING",
+"required": false,
+"defaultMatch": false,
+"display": true,
+"type": "number",
+"canBeUsedToMatch": false,
+"removed": false
+}
+],
+"attemptToConvertTypes": false,
+"convertFieldsToString": false
+},
+"options": {}
+},
+"type": "n8n-nodes-base.googleSheets",
+"typeVersion": 4.7,
+"position": [
+656,
+16
+],
+"id": "da2c35b5-3aa5-4fc7-ab52-8461bc31b420",
+"name": "Upsert Daily Reports Sheet",
+"credentials": {
+"googleSheetsOAuth2Api": {
+"id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+"name": "Google Sheets OAuth2"
+}
+}
+},
+{
+"parameters": {
+"conditions": {
+"options": {
+"caseSensitive": true,
+"leftValue": "",
+"typeValidation": "strict",
+"version": 4
+},
+"conditions": [
+{
+"id": "2ca09e8e-8cc3-4529-95be-6d2e0fec8c94",
+"leftValue": "={{ $('Calculate Daily Summary').first().json.total_pln }}",
+"rightValue": 200,
+"operator": {
+"type": "number",
+"operation": "gt"
+}
+}
+],
+"combinator": "and"
+},
+"options": {}
+},
+"type": "n8n-nodes-base.if",
+"typeVersion": 2.4,
+"position": [
+1056,
+16
+],
+"id": "d6ff53b4-b1c2-4bba-b4a9-196105233af7",
+"name": "Exceeds Daily Budget"
+},
+{
+"parameters": {
+"chatId": "YOUR_TELEGRAM_CHAT_ID",
+"text": "Attention! Daily budget of 200 PLN has been exceeded!",
+"additionalFields": {
+"appendAttribution": false
+}
+},
+"type": "n8n-nodes-base.telegram",
+"typeVersion": 1.2,
+"position": [
+1264,
+0
+],
+"id": "6913eeec-af03-4d15-a7f9-508c1da0f8e5",
+"name": "Send Budget Exceeded Alert",
+"webhookId": "22222222-2222-4222-8222-222222222202",
+"credentials": {
+"telegramApi": {
+"id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+"name": "Telegram Bot API"
+}
+}
+}
+],
+"pinData": {},
+"connections": {
+"Daily 22-00 Schedule Trigger": {
+"main": [
+[
+{
+"node": "Fetch Expenses from Sheet1",
+"type": "main",
+"index": 0
+}
+]
+]
+},
+"Fetch Expenses from Sheet1": {
+"main": [
+[
+{
+"node": "Calculate Daily Summary",
+"type": "main",
+"index": 0
+}
+]
+]
+},
+"Calculate Daily Summary": {
+"main": [
+[
+{
+"node": "Upsert Daily Reports Sheet",
+"type": "main",
+"index": 0
+}
+]
+]
+},
+"Upsert Daily Reports Sheet": {
+"main": [
+[
+{
+"node": "Send Daily Report",
+"type": "main",
+"index": 0
+}
+]
+]
+},
+"Send Daily Report": {
+"main": [
+[
+{
+"node": "Exceeds Daily Budget",
+"type": "main",
+"index": 0
+}
+]
+]
+},
+"Exceeds Daily Budget": {
+"main": [
+[
+{
+"node": "Send Budget Exceeded Alert",
+"type": "main",
+"index": 0
+}
+]
+]
+}
+},
+"active": false,
+"settings": {
+"executionOrder": "v1",
+"binaryMode": "separate",
+"timeSavedMode": "fixed",
+"errorWorkflow": "YOUR_ERROR_WORKFLOW_ID",
+"callerPolicy": "workflowsFromSameOwner",
+"availableInMCP": false
+},
+"meta": {
+"templateCredsSetupCompleted": false,
+"instanceId": "YOUR_INSTANCE_ID"
+},
+"nodeGroups": [],
+"tags": []
+}
