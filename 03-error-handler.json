@@ -1,0 +1,65 @@
+{
+"name": "03 - Global Error Handler",
+"nodes": [
+{
+"parameters": {},
+"type": "n8n-nodes-base.errorTrigger",
+"typeVersion": 1,
+"position": [
+0,
+0
+],
+"id": "a8c85855-7288-40c2-b468-24bc52e2a2af",
+"name": "Global Error Trigger"
+},
+{
+"parameters": {
+"chatId": "YOUR_TELEGRAM_CHAT_ID",
+"text": "=Workflow Error\n\nWorkflow: {{ $json.workflow.name }}\nError: {{ $json.execution?.error?.message ?? $json.trigger?.error?.message ?? 'Unknown error' }}\n\nCheck executions.",
+"additionalFields": {
+"appendAttribution": false
+}
+},
+"type": "n8n-nodes-base.telegram",
+"typeVersion": 1.2,
+"position": [
+224,
+0
+],
+"id": "c69c6c70-91f1-47d4-b274-6e5c2d809e6e",
+"name": "Send Error Alert to Telegram",
+"webhookId": "33333333-3333-4333-8333-333333333301",
+"credentials": {
+"telegramApi": {
+"id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+"name": "Telegram Bot API"
+}
+}
+}
+],
+"pinData": {},
+"connections": {
+"Global Error Trigger": {
+"main": [
+[
+{
+"node": "Send Error Alert to Telegram",
+"type": "main",
+"index": 0
+}
+]
+]
+}
+},
+"active": false,
+"settings": {
+"executionOrder": "v1",
+"binaryMode": "separate"
+},
+"meta": {
+"templateCredsSetupCompleted": false,
+"instanceId": "YOUR_INSTANCE_ID"
+},
+"nodeGroups": [],
+"tags": []
+}
