@@ -19,7 +19,7 @@ Before importing the workflows, ensure you have:
 ## 2. Google Sheets Preparation
 
 Create a new Google Spreadsheet and copy its **Spreadsheet ID** from the URL:
-`[https://docs.google.com/spreadsheets/d/](https://docs.google.com/spreadsheets/d/)<YOUR_SPREADSHEET_ID>/edit`
+`https://docs.google.com/spreadsheets/d/<YOUR_SPREADSHEET_ID>/edit`
 
 Create **two tabs (sheets)** with the exact names and column headers below:
 
