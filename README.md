@@ -4,7 +4,7 @@ Key Features
 
  Multimodal Telegram Bot (⁠01-main-expense-bot.json⁠):
 
- Text: Natural language messages in multiple languages (e.g., ⁠"Coffee 18 PLN"⁠, ⁠"Groceries milk 12"⁠, ⁠"Tea 100 UAH"⁠).
+ Text: Natural language messages in multiple languages (e.g., ⁠"Coffee 18 PLN"⁠, ⁠"Vitamins 109.86 euro 21.12.2026", "shoes son 12 $ present"     "Groceries milk 12"⁠, ⁠"Tea 100 UAH"⁠).
 
  Voice: Automatic speech-to-text transcription via OpenAI Whisper.
 
