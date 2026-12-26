@@ -112,7 +112,9 @@ The project is organized into four modular n8n workflows:
 
 ## Demo
 
-*(Add a link to your 1–2 minute demo video or embed a GIF here once recorded.)*
+Watch the 1-minute end-to-end demo (n8n workflow, multilingual text & currency conversion, receipt OCR, duplicate protection, Telegram analytics, and Web Form):
+
+- [Watch Demo on YouTube](https://youtu.be/M8HSCvjNUE8)
 
 ---
 
